@@ -68,7 +68,7 @@ function TicTacToe() {
 
     return (
         <div>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "200px", justifyContent: "center" }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
                 <h1 className="sectionTitle">Game</h1>
             </div>
             <div className={styles.game} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>

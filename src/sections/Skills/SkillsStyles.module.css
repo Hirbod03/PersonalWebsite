@@ -10,7 +10,8 @@
   span {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 10px;
+    white-space: nowrap;
   }
 
   /* Style for images inside container */
@@ -22,12 +23,12 @@
 /* List of skills */
 .skillList {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: center;
   align-self: center;
   flex-wrap: wrap;
-  gap: 5px;
-  row-gap: 40px;
-  max-width: 26ch;
+  gap: 16px 28px;
+  /* Two skills per row on phones */
+  max-width: 270px;
 }
 
 /* Horizontal rule styling */

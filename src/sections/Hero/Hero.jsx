@@ -71,7 +71,7 @@ function Hero() {
                 </span>
                 {/* Short description */}
                 <p className={styles.description}>
-                    I'm a mobile Quality Engineer at TCS in Toronto, testing iOS and Android apps on real devices. On the side, I build web apps and native tools.
+                    Mobile Quality Engineer at TCS in Toronto. I test iOS and Android apps, and build web apps on the side.
                 </p>
                 {/* Resume download button */}
                 <a href={CV} download aria-label="Download resume">

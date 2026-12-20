@@ -23,6 +23,7 @@
     flex-direction: column;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 30px;
     width: 100%;
     max-width: 500px;
@@ -40,6 +41,7 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     width: 100%;
     max-width: 325px;
+    box-sizing: border-box;
     transition: transform 0.3s ease-in-out;
 }
 
@@ -48,10 +50,11 @@
     transform: scale(1.02);
 }
 
-/* Heading (h3) styling inside cards */
-h3 {
+/* Heading (h3) styling inside cards: smaller on phones so titles wrap less */
+.experienceCard h3 {
     font-family: 'Roboto Mono', monospace;
-    font-size: 24px;
+    font-size: 20px;
+    margin: 0;
     font-weight: bold;
     color: var(--text-color);
 }
@@ -72,6 +75,8 @@ p {
     font-weight: 400;
     color: var(--text-color);
     margin-top: 5px;
+    /* Keep "Full-time" etc. on one line */
+    white-space: nowrap;
 }
 
 /* Responsibilities list styling */
@@ -110,6 +115,9 @@ a:hover {
 /* Responsive styles for screens >= 800px */
 @media (width >= 800px) {
     /* Arrange experience cards in a row and adjust layout */
+    .experienceCard h3 {
+        font-size: 24px;
+    }
     .experienceList {
         flex-direction: row;
         flex-wrap: wrap;
