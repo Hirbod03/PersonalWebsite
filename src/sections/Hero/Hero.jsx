@@ -55,7 +55,7 @@ function Hero() {
             <div className={styles.info}>
                 {/* Name and title */}
                 <h1>Hirbod<br/>Hosseini</h1>
-                <h2>Software Developer</h2>
+                <h2>Quality Engineer &amp; Developer</h2>
                 {/* Social icons */}
                 <span>
                     <a href="https://www.linkedin.com/in/hirbod03/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
@@ -71,7 +71,7 @@ function Hero() {
                 </span>
                 {/* Short description */}
                 <p className={styles.description}>
-                    I design and build web applications with a focus on clean, maintainable code and strong user experience.
+                    I'm a mobile Quality Engineer at TCS in Toronto, testing iOS and Android apps on real devices. On the side, I build web apps and native tools.
                 </p>
                 {/* Resume download button */}
                 <a href={CV} download aria-label="Download resume">

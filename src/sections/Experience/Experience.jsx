@@ -3,6 +3,31 @@ import styles from './ExperienceStyles.module.css';
 // Array of experience objects, each representing a job or internship
 const experiences = [
   {
+    title: 'Quality Engineer, Mobile',
+    company: 'Tata Consultancy Services',
+    responsibilities: [
+      'Design and run functional, regression and exploratory tests for a client mobile app on iOS and Android',
+      'Automate tests on real devices with Perfecto across many device and OS combinations',
+      'Verify the backend services behind mobile features with Postman',
+      'Triage and track defects in Jira with developers and product owners through to sign-off',
+    ],
+    typeOfEmployment: 'Full-time',
+    employmentDuration: 'Jun 2026 - Present',
+    companyLink: 'https://www.tcs.com/',
+  },
+  {
+    title: 'Object Tester',
+    company: 'Xtract One Technologies',
+    responsibilities: [
+      'Ran standardized, repeatable test protocols to build datasets for AI-based threat detection',
+      'Documented every walkthrough so engineers had accurate, reproducible data for model training',
+      'Worked with Engineering to refine test procedures and improve lab throughput',
+    ],
+    typeOfEmployment: 'Contract',
+    employmentDuration: 'Feb 2026 - May 2026',
+    companyLink: 'https://xtractone.com/',
+  },
+  {
     title: 'Frontend Developer',
     company: 'Immensa Group',
     responsibilities: [
@@ -15,17 +40,28 @@ const experiences = [
     companyLink: 'https://www.immensagroup.com/',
   },
   {
-    title: 'QA Developer',
-    company: 'Golf 918', 
+    title: 'QA Automation Developer',
+    company: 'Golf 918',
     responsibilities: [
-      'Developed an automated testing pipeline using Playwright and GitHub Actions',
-      'Wrote and maintained test scripts & user flows for web applications',
-      'Integrated testing frameworks to ensure software quality',
+      'Built a CI/CD pipeline with GitHub Actions that caught regressions before production releases',
+      'Developed a Playwright suite covering 80% of core workflows, cutting release validation time',
+      'Defined API testing standards with backend engineers',
     ],
     typeOfEmployment: 'Intern',
     employmentDuration: 'Sep 2024 - Dec 2024',
     companyLink: 'https://www.golf918.com/',
-  }
+  },
+  {
+    title: 'Volunteer Advisor',
+    company: 'JA Central Ontario',
+    responsibilities: [
+      'Mentor a group of 4 students through JA programs on entrepreneurship and career readiness',
+      'Coach students on teamwork, problem solving and presenting ideas',
+    ],
+    typeOfEmployment: 'Volunteer',
+    employmentDuration: 'Oct 2026 - Present',
+    companyLink: 'https://jacentralontario.org/',
+  },
 ];
 
 // Functional component to display experience section
@@ -52,9 +88,11 @@ const Experience = () => {
                 {experience.company}
               </a>
               {/* Type of employment */}
-              <span className={styles.employmentDetails}>
-                &nbsp;- {experience.typeOfEmployment}
-              </span>
+              {experience.typeOfEmployment && (
+                <span className={styles.employmentDetails}>
+                  &nbsp;- {experience.typeOfEmployment}
+                </span>
+              )}
             </p>
             {/* Employment duration */}
             <p className={styles.employmentDetails}>
