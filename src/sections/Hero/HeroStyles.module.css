@@ -1,145 +1,82 @@
-/* Main container for the hero section */
-.container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
-    gap: 20px;
-    /* Full viewport height minus navbar */
-    min-height: calc(100dvh - 70px);
-    padding: 0 15px;
-    margin-bottom: 60px;
-
-    /* Hero image or avatar styling */
-    .hero {
-        max-width: 200px;
-        margin: 0 auto;
-    }
-
-    /* Social links container */
-    span {
-        display: flex;
-        gap: 25px;
-        justify-content: center;
-
-        /* Social link anchor */
-        a {
-            margin: 0;
-
-            /* Social icon image */
-            img {
-                width: 35px;
-                aspect-ratio: 1/1;
-                object-fit: contain;
-                transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
-            }
-            
-            /* Hover effect for social icons */
-            img:hover {
-                transform: scale(1.1);
-                opacity: 0.8;
-            }
-        }
-    }
-
-    /* General anchor styling */
-    a {
-        width: fit-content;
-        align-self: center;
-    }
-
-    /* Button styling */
-    button {
-        background-color: var(--btn-color);
-        color: var(--btn-text-color);
-        border: none;
-        border-radius: 20px;
-        width: 126px;   
-        height: 50px;
-        font-size: 20px;
-        font-weight: bold;
-        box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-        transition: background-color 0.5s, color 0.5s, box-shadow 200ms ease-in-out, transform 200ms ease-in-out;
-    }
-
-    /* Button hover effect */
-    button:hover {
-        transform: scale(1.05);
-        background-color: black;
-        color: white;
-    }
-
-    /* Button active (pressed) effect */
-    button:active {
-        transform: translateY(2px);
-        box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
-    }
-}
-
-/* Container for color mode toggle */
-.colorModeContainer {
+.hero {
     position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 100dvh;
+    padding: calc(var(--nav-h) + 32px) 0 64px;
+    overflow: hidden;
 }
 
-/* Color mode icon styling */
-.colorMode {
-    position: absolute;
-    top: 5px;
-    width: 25px;
+/* Fade the dot field out toward the edges */
+.hero > canvas {
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 40%, transparent 100%);
 }
 
-/* Color mode icon hover effect */
-.colorMode:hover {
-    cursor: pointer;
-    transform: rotate(360deg);
-    transition: transform 1s ease-in-out;
+.grid {
+    position: relative;
+    display: grid;
+    gap: 56px;
+    align-items: center;
 }
 
-/* Description text styling */
-.description {
-    align-self: center;
-    max-width: 32ch;
-    font-size: 16px;
-    line-height: 1.5;
-}
-
-/* Info section styling */
-.info {
+.intro {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 18px;
 }
 
-/* Responsive styles for screens >= 800px */
-@media (width >= 800px) {
-    .container {
-        flex-direction: row-reverse;
-        align-items: center;
-        justify-content: center;
-        
-        /* Larger hero image */
-        .hero {
-            max-width: 350px;
-            width: 350px;
-        }
-        /* Larger description text */
-        .description {
-            font-size: 18px;
-        }
+.avatar {
+    display: block;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--accent);
+}
+
+.name {
+    font-size: clamp(48px, 9vw, 96px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+}
+
+.tagline {
+    font-family: var(--font-mono) !important;
+    font-size: clamp(15px, 1.6vw, 18px);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--accent);
+}
+
+.description {
+    max-width: 40ch;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.runnerWrap {
+    width: 100%;
+}
+
+@media (width >= 900px) {
+    .grid {
+        grid-template-columns: 1.1fr 1fr;
+        gap: 64px;
     }
-}
-
-/* Responsive styles for screens >= 1400px */
-@media (width >= 1400px) { 
-    .container{
-        /* Even larger hero image */
-        .hero {
-            max-width: 400px;
-            width: 400px;
-        }
-        /* Even larger description text */
-        .description {
-            font-size: 20px;
-        }
+    .avatar {
+        width: 104px;
+        height: 104px;
+    }
+    .description {
+        font-size: 19px;
     }
 }

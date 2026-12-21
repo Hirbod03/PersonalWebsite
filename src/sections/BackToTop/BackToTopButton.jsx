@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './BackButtonStyles.module.css';
 
 // BackToTopButton component displays a button that scrolls the page to the top
@@ -10,7 +10,7 @@ const BackToTopButton = () => {
         // Function to handle scroll event
         const handleScroll = () => {
             // Get the height of the hero section
-            const heroSectionHeight = document.querySelector('.heroSection').offsetHeight;
+            const heroSectionHeight = document.querySelector('.heroSection')?.offsetHeight ?? 600;
             // Show button if scrolled past the hero section, otherwise hide it
             if (window.scrollY > heroSectionHeight) {
                 setShowButton(true);
@@ -20,7 +20,8 @@ const BackToTopButton = () => {
         };
 
         // Add scroll event listener
-        window.addEventListener('scroll', handleScroll);
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
 
         // Cleanup event listener on component unmount
         return () => {
@@ -43,7 +44,9 @@ const BackToTopButton = () => {
             onClick={scrollToTop}
             aria-label="Back to top"
         >
-            ↑
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
         </button>
     );
 };

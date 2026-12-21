@@ -1,137 +1,206 @@
-/* Root variables for light theme */
+/* ---------- Design tokens ---------- */
 :root {
-    --background-color: #fff;
-    --btn-color: #0987f2;
-    --btn-text-color: #fff;
-    --project-card-bg: #ffffff00;
-    --experience-card-bg: #f8f9fa;
-    --text-color: #222;
-    --form-text-color: #555;
-    --footer-text-color: #888;
-    --navbar-bg: rgba(255,255,255,0.8);
+    --bg: #f5f4ef;
+    --surface: #ffffff;
+    --surface-2: #eeede6;
+    --border: #e2e0d7;
+    --text: #17171b;
+    --muted: #5f5f68;
+    --accent: #0a8f4e;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(10, 143, 78, 0.1);
+    --fail: #d93a3a;
+    --shadow: 0 1px 2px rgba(20, 20, 30, 0.04), 0 8px 24px rgba(20, 20, 30, 0.06);
+
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius: 16px;
+    --nav-h: 64px;
+    --page-w: 1120px;
+
+    /* Kept for older modules that still read them */
+    --background-color: var(--bg);
+    --text-color: var(--text);
 }
 
-/* Variables for dark theme */
 [data-theme="dark"] {
-    --background-color: #222;
-    --btn-color: #fff;
-    --btn-text-color: #222;
-    --project-card-bg: #fff;
-    --experience-card-bg: #333;
-    --text-color: #fff;
-    --form-text-color: #fff;
-    --footer-text-color: #bbb;
-    --navbar-bg: rgba(34, 34, 34, 0.6);
+    --bg: #0c0d0f;
+    --surface: #141619;
+    --surface-2: #1b1e22;
+    --border: #262a30;
+    --text: #ececee;
+    --muted: #9a9ca4;
+    --accent: #3ddc84;
+    --accent-ink: #06120b;
+    --accent-soft: rgba(61, 220, 132, 0.12);
+    --fail: #ff6b6b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
-/* Prevent horizontal scroll */
+/* ---------- Base ---------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 html, body {
     max-width: 100%;
     overflow-x: hidden;
 }
 
-/* Body styling and transition for theme changes */
 body {
-    background-color: var(--background-color);
-    display: flex;
-    justify-content: center;
-    margin: 0 auto 60px;
-    transition: background-color 0.5s, color 0.5s;
-}
-
-/* Main container layout */
-#root {
-    display: flex;
-    flex-direction: column;
-    gap: 60px;
-}
-
-/* Offset for anchor links */
-[id] {
-  scroll-margin-top: 80px;
-}
-
-/* Headings and paragraph base styles */
-h1,h2,h3,p {
-    color: var(--text-color);
     margin: 0;
-    padding: 0;
-    transition: color 0.5s;
-}
-
-/* Font family for headings and paragraphs */
-h2, h3, p {
-    font-family: 'Roboto Mono', monospace;
-}
-
-/* Uppercase for main headings */
-h1, h2 {
-    text-transform: uppercase;
-}
-
-/* Font size for h2 and h3 */
-h2, h3 {
-    font-size: 20px;
-}
-
-/* Font family and size for h1 */
-h1 {
-    font-family: 'Rubik', sans-serif;
-    font-size: 32px;
-}
-
-/* Paragraph font size and weight */
-p {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
     font-size: 16px;
-    font-weight: 300;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s, color 0.3s;
 }
 
-/* Section title spacing */
+#root {
+    width: 100%;
+}
+
+[id] {
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+/* Scoped away from the separate /pitchviz page, which has its own type */
+:is(h1, h2, h3):not(.pitchviz-page *) {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+a {
+    color: inherit;
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+section:target {
+    outline: none;
+}
+
+/* ---------- Shared layout ---------- */
+.page {
+    width: 100%;
+    max-width: var(--page-w);
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.section {
+    padding: 72px 0;
+}
+
+.sectionHead {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 36px;
+}
+
+.sectionIndex {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+}
+
 .sectionTitle {
-    margin-bottom: 30px;
+    font-size: clamp(28px, 4vw, 40px);
 }
 
-/* Pointer cursor for hoverable elements */
-.hover {
+.sectionRule {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    align-self: center;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font: 600 15px/1 var(--font-body);
+    text-decoration: none;
     cursor: pointer;
+    transition: transform 0.15s, background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-/* Responsive: container padding on small screens */
-@media (max-width: 600px) {
-    .container {
-        padding: 0 10px;
-    }
+.btn:active {
+    transform: translateY(1px);
 }
 
-/* Responsive: larger gaps and font sizes on medium screens */
+.btnPrimary {
+    background: var(--text);
+    color: var(--bg);
+}
+
+.btnPrimary:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.btnGhost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btnGhost:hover {
+    border-color: var(--text);
+}
+
+.btnIcon {
+    width: 46px;
+    padding: 0;
+}
+
 @media (width >= 800px) {
-    #root {
-        gap: 100px;
+    .page {
+        padding: 0 32px;
     }
-    h1{
-        font-size: 40px;
+    .section {
+        padding: 110px 0;
     }
-    h2, 
-    h3 {
-        font-size: 24px;
-    }
-    p {
-        font-size: 20px;
-    }
-    .sectionTitle {
-        margin-bottom: 60px;
+    .sectionHead {
+        margin-bottom: 48px;
     }
 }
 
-/* Responsive: even larger gaps and font sizes on large screens */
-@media (width >= 1400px) {
-    #root {
-        gap: 200px;
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
-    h1{
-        font-size: 48px;
-    }
-    .sectionTitle {
-        margin-bottom: 75px;
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }

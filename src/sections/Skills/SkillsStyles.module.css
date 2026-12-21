@@ -1,59 +1,57 @@
-/* Container for the skills section */
-.container {
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  padding: 20px;
-  margin-bottom: 60px;
-
-  /* Style for span elements inside container */
-  span {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    white-space: nowrap;
-  }
-
-  /* Style for images inside container */
-  img {
-    width: 20px;
-  }
+.groups {
+  display: grid;
+  gap: 16px;
 }
 
-/* List of skills */
-.skillList {
+.group {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.label {
+  font-family: var(--font-mono) !important;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.chips {
   display: flex;
-  justify-content: center;
-  align-self: center;
   flex-wrap: wrap;
-  gap: 16px 28px;
-  /* Two skills per row on phones */
-  max-width: 270px;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-/* Horizontal rule styling */
-hr {
-  width: 100px;
-  height: 1px;
-  border: none;
-  background-color: var(--text-color);
-  margin: 30px auto;
+.chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 0.2s, color 0.2s;
 }
 
-/* Responsive styles for screens wider than 800px */
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 @media (width >= 800px) {
-  .skillList {
-    max-width: fit-content;
-    gap: 60px;
-
-    /* Larger font size for skill names */
-    p {
-      font-size: 20px;
-    }
+  .group {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    align-items: center;
+    padding: 20px 28px;
   }
-
-  /* Wider horizontal rule on large screens */
-  hr {
-    width: 300px;
+  .label {
+    margin-bottom: 0;
   }
 }

@@ -48,50 +48,49 @@ const experiences = [
   },
 ];
 
-// Functional component to display experience section
 const Experience = () => {
   return (
-    <section id="experience" className={styles.container} aria-label="Experience section">
-      {/* Section title */}
-      <h1 className="sectionTitle">Experience</h1>
-      <div className={styles.experienceList}>
-        {/* Map through experiences and render each as a card */}
-        {experiences.map((experience, index) => (
-          <article key={index} className={styles.experienceCard} aria-label={`${experience.title} at ${experience.company}`}>
-            {/* Job title */}
-            <h3>{experience.title}</h3>
-            <p>
-              {/* Company name as a link */}
+    <section id="experience" className="section" aria-label="Experience section">
+      <div className="page">
+        <div className="sectionHead">
+          <span className="sectionIndex">01</span>
+          <h1 className="sectionTitle">Experience</h1>
+          <span className="sectionRule" aria-hidden="true" />
+        </div>
+        <div className={styles.list}>
+          {experiences.map(experience => (
+            <article
+              key={`${experience.company}-${experience.title}`}
+              className={styles.card}
+              aria-label={`${experience.title} at ${experience.company}`}
+            >
+              <div className={styles.meta}>
+                <span className={styles.dates}>{experience.employmentDuration}</span>
+                {experience.typeOfEmployment && (
+                  <span className={styles.badge}>{experience.typeOfEmployment}</span>
+                )}
+              </div>
+              <h3 className={styles.title}>{experience.title}</h3>
               <a
                 href={experience.companyLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.companyLink}
+                className={styles.company}
                 aria-label={`Visit ${experience.company} website`}
               >
                 {experience.company}
+                <span aria-hidden="true"> ↗</span>
               </a>
-              {/* Type of employment */}
-              {experience.typeOfEmployment && (
-                <span className={styles.employmentDetails}>
-                  &nbsp;- {experience.typeOfEmployment}
-                </span>
-              )}
-            </p>
-            {/* Employment duration */}
-            <p className={styles.employmentDetails}>
-              <span>{experience.employmentDuration}</span>
-            </p>
-            {/* List of responsibilities */}
-            <ul className={styles.responsibilities}>
-              {experience.responsibilities.map((responsibility, idx) => (
-                <li key={idx}>{responsibility}</li>
-              ))}
-            </ul>
-              </article>
-        ))}
+              <ul className={styles.responsibilities}>
+                {experience.responsibilities.map(responsibility => (
+                  <li key={responsibility}>{responsibility}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
       </div>
-        </section>
+    </section>
   );
 };
 
