@@ -8,7 +8,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 
 - **Hero**: an intro, resume download and social links, plus an interactive test runner. Press the button to run a small "suite" (sometimes with a flaky test) while the dot field behind it reacts to your cursor.
 - **Experience**: roles, dates and what I did in each.
-- **Projects**: a featured project (Pulse, a macOS menu bar app) and a grid of other work from my GitHub.
+- **Projects**: a featured project (Pulse, a macOS menu bar app) plus two more highlights and a link to the rest of my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: a form that posts to Formspree.
 - **Light and dark themes**, saved per browser.

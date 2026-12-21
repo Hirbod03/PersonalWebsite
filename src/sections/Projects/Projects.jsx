@@ -3,7 +3,8 @@ import { useTheme } from '../../common/ThemeContext.jsx';
 
 const GITHUB = 'https://github.com/Hirbod03';
 
-// Picked from github.com/Hirbod03: public, finished work that shows range
+// Picked from github.com/Hirbod03: one featured project plus the two strongest others.
+// Everything else is one click away via the "More on GitHub" card.
 const featured = {
   name: 'Pulse',
   kind: 'macOS menu bar app',
@@ -40,30 +41,6 @@ const projects = [
     tags: ['React', 'JavaScript'],
     link: '/pitchviz',
     live: true,
-  },
-  {
-    name: 'HeroSurfer',
-    language: 'JavaScript',
-    description:
-      'A superhero-themed to-do Chrome extension with task priorities and notes, saved to Chrome storage between sessions.',
-    tags: ['JavaScript', 'Chrome Extension'],
-    link: `${GITHUB}/HeroSurfer`,
-  },
-  {
-    name: 'Minesweeper',
-    language: 'C++',
-    description:
-      'Classic Minesweeper with a Qt GUI: flags, explosions, restart, and a configurable grid size and mine count.',
-    tags: ['C++', 'Qt'],
-    link: `${GITHUB}/MyMinesweeper`,
-  },
-  {
-    name: 'TA Manager',
-    language: 'SQL',
-    description:
-      'A MySQL database for managing university teaching assistants, from ER design and constraints to views and 15 analytical queries.',
-    tags: ['SQL', 'MySQL'],
-    link: `${GITHUB}/TAMDB`,
   },
 ];
 

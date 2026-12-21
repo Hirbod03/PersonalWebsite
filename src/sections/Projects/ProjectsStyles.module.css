@@ -150,10 +150,7 @@
 }
 
 .langDot[data-lang='C'] { background: #555555; }
-.langDot[data-lang='C++'] { background: #f34b7d; }
-.langDot[data-lang='JavaScript'] { background: #f1e05a; }
 .langDot[data-lang='React'] { background: #61dafb; }
-.langDot[data-lang='SQL'] { background: #e38c00; }
 
 [data-theme='dark'] .langDot[data-lang='C'] { background: #9a9ca4; }
 
@@ -241,6 +238,11 @@
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  /* Two projects side by side, the GitHub link full-width underneath */
+  .more {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
 }
 
 @media (width >= 800px) {
@@ -277,5 +279,9 @@
 @media (width >= 1000px) {
   .grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .more {
+    grid-column: auto;
+    min-height: 140px;
   }
 }
