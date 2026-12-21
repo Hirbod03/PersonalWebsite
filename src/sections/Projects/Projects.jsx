@@ -37,7 +37,7 @@ const projects = [
     name: 'PitchViz',
     language: 'React',
     description:
-      'See how football pitches really compare in size. Overlay famous stadiums to scale and anchor them by centre or corner.',
+      'See how football pitches really compare in size. Overlay stadiums and other sports to scale, spot exactly where they differ, and share the link.',
     tags: ['React', 'JavaScript'],
     link: '/pitchviz',
     live: true,
