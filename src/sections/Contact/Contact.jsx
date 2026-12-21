@@ -1,11 +1,15 @@
 import styles from './ContactStyles.module.css';
+import { posts } from '../../blog/posts.js';
+
+// Contact moves to 05 when the blog section is showing above it
+const hasPosts = posts.length > 0;
 
 function Contact() {
   return (
     <section id="contact" className="section" aria-label="Contact section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">04</span>
+          <span className="sectionIndex">{hasPosts ? '05' : '04'}</span>
           <h1 className="sectionTitle">Contact</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>

@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import styles from './navBarStyles.module.css';
 import { useTheme } from '../../common/ThemeContext.jsx';
+import { posts } from '../../blog/posts.js';
 
 const links = [
   { href: '#hero', label: 'Home' },
   { href: '#experience', label: 'Experience' },
   { href: '#projects', label: 'Projects' },
   { href: '#skills', label: 'Skills' },
+  // Only link to the blog once there is something to read
+  ...(posts.length > 0 ? [{ href: '#blog', label: 'Blog' }] : []),
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -25,6 +29,9 @@ const MoonIcon = () => (
 
 const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
+  // On /blog pages the section links point back to the home page
+  const onHome = useLocation().pathname === '/';
+  const homeHref = href => (onHome ? href : `/${href}`);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -37,13 +44,24 @@ const Navbar = () => {
   return (
     <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`} aria-label="Main navigation">
       <div className={styles.inner}>
-        <a href="#hero" className={styles.brand} aria-label="Hirbod Hosseini, back to top">
-          HH
-        </a>
+        {onHome ? (
+          <a href="#hero" className={styles.brand} aria-label="Hirbod Hosseini, back to top">
+            HH
+          </a>
+        ) : (
+          <Link to="/" className={styles.brand} aria-label="Hirbod Hosseini, home page">
+            HH
+          </Link>
+        )}
         <ul className={styles.navList}>
           {links.map(link => (
             <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
+              {/* Off the home page, "Blog" goes to the full post list */}
+              {!onHome && link.href === '#blog' ? (
+                <Link to="/blog">{link.label}</Link>
+              ) : (
+                <a href={homeHref(link.href)}>{link.label}</a>
+              )}
             </li>
           ))}
         </ul>
