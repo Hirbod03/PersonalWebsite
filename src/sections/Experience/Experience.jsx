@@ -24,20 +24,8 @@ const experiences = [
       'Worked with Engineering to refine test procedures and improve lab throughput',
     ],
     typeOfEmployment: 'Contract',
-    employmentDuration: 'Feb 2026 - May 2026',
+    employmentDuration: 'Feb 2026 - Jun 2026',
     companyLink: 'https://xtractone.com/',
-  },
-  {
-    title: 'Frontend Developer',
-    company: 'Immensa Group',
-    responsibilities: [
-      'Designed and developed a responsive website using React & Tailwind',
-      'Collaborated with founder to align implementation with business goals',
-      'Deployed website and provided ongoing maintenance and support',
-    ],
-    typeOfEmployment: 'Freelance',
-    employmentDuration: 'June 2025 - Dec 2025',
-    companyLink: 'https://www.immensagroup.com/',
   },
   {
     title: 'QA Automation Developer',
