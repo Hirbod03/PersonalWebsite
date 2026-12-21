@@ -6,7 +6,7 @@ const TESTS = [
   'testIOSAndAndroidApps',
   'testRealDeviceRunsOnPerfecto',
   'testAPIsWithPostman',
-  'testPlaywrightSuites',
+  'testReleaseRegressions',
   'testWebAppsOnTheSide',
   'testPressesButtons',
 ];
