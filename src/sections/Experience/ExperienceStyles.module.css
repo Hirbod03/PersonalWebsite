@@ -42,6 +42,8 @@
     width: 100%;
     max-width: 325px;
     box-sizing: border-box;
+    /* Content starts at the top so cards line up when stretched to equal height */
+    justify-content: flex-start;
     transition: transform 0.3s ease-in-out;
 }
 
@@ -116,13 +118,16 @@ a:hover {
 @media (width >= 800px) {
     /* Arrange experience cards in a row and adjust layout */
     .experienceCard h3 {
-        font-size: 24px;
+        font-size: 20px;
+        white-space: nowrap;
     }
     .experienceList {
         flex-direction: row;
         flex-wrap: wrap;
-        justify-content: space-evenly;
-        max-width: fit-content;
+        justify-content: center;
+        /* Every card in a row gets the same height */
+        align-items: stretch;
+        max-width: 1400px;
     }
     /* Company link color and weight */
     .companyLink {

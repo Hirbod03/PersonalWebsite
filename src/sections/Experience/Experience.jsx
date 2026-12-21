@@ -3,13 +3,11 @@ import styles from './ExperienceStyles.module.css';
 // Array of experience objects, each representing a job or internship
 const experiences = [
   {
-    title: 'Quality Engineer, Mobile',
-    company: 'Tata Consultancy Services',
+    title: 'Mobile Quality Engineer',
+    company: 'TCS',
     responsibilities: [
-      'Design and run functional, regression and exploratory tests for a client mobile app on iOS and Android',
-      'Automate tests on real devices with Perfecto across many device and OS combinations',
-      'Verify the backend services behind mobile features with Postman',
-      'Triage and track defects in Jira with developers and product owners through to sign-off',
+      'Test iOS and Android apps through functional, regression and exploratory passes',
+      'Automate real-device tests with Perfecto and verify APIs with Postman',
     ],
     typeOfEmployment: 'Full-time',
     employmentDuration: 'Jun 2026 - Present',
@@ -17,11 +15,10 @@ const experiences = [
   },
   {
     title: 'Object Tester',
-    company: 'Xtract One Technologies',
+    company: 'Xtract One',
     responsibilities: [
-      'Ran standardized, repeatable test protocols to build datasets for AI-based threat detection',
-      'Documented every walkthrough so engineers had accurate, reproducible data for model training',
-      'Worked with Engineering to refine test procedures and improve lab throughput',
+      'Ran repeatable test protocols to build datasets for AI threat detection',
+      'Refined lab procedures with Engineering to improve throughput',
     ],
     typeOfEmployment: 'Contract',
     employmentDuration: 'Feb 2026 - Jun 2026',
@@ -31,9 +28,8 @@ const experiences = [
     title: 'QA Automation Developer',
     company: 'Golf 918',
     responsibilities: [
-      'Built a CI/CD pipeline with GitHub Actions that caught regressions before production releases',
-      'Developed a Playwright suite covering 80% of core workflows, cutting release validation time',
-      'Defined API testing standards with backend engineers',
+      'Built a GitHub Actions CI/CD pipeline that caught regressions before release',
+      'Wrote a Playwright suite covering 80% of core workflows',
     ],
     typeOfEmployment: 'Intern',
     employmentDuration: 'Sep 2024 - Dec 2024',
@@ -43,8 +39,8 @@ const experiences = [
     title: 'Volunteer Advisor',
     company: 'JA Central Ontario',
     responsibilities: [
-      'Mentor a group of 4 students through JA programs on entrepreneurship and career readiness',
-      'Coach students on teamwork, problem solving and presenting ideas',
+      'Mentor a group of 4 students on entrepreneurship and career readiness',
+      'Coach teamwork, problem solving and presenting ideas',
     ],
     typeOfEmployment: 'Volunteer',
     employmentDuration: 'Oct 2026 - Present',
