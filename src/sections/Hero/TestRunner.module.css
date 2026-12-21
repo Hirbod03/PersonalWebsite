@@ -1,0 +1,294 @@
+.runner {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ---------- Console window ---------- */
+.window {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.fileName {
+  flex: 1;
+  color: var(--muted);
+}
+
+.counter {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.counter b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.body {
+  padding: 18px 16px 8px;
+}
+
+.describe {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.keyword {
+  color: var(--accent);
+}
+
+.string {
+  color: var(--text);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.icon {
+  font-weight: 700;
+  text-align: center;
+}
+
+.ms {
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.note {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Row states */
+.idle {
+  opacity: 0.55;
+}
+
+.running .icon {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+.running {
+  color: var(--text) !important;
+}
+
+.pass {
+  color: var(--text) !important;
+}
+
+.pass .icon {
+  color: var(--accent);
+  animation: pop 0.3s ease-out;
+}
+
+.fail {
+  color: var(--fail) !important;
+  animation: shake 0.35s;
+}
+
+.fail .note {
+  color: var(--fail);
+}
+
+.retry .icon {
+  display: inline-block;
+  color: #d9a01a;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  padding: 12px 16px 16px;
+}
+
+.progress {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+}
+
+.summary {
+  font-size: 13px;
+  min-height: 1.6em;
+  color: var(--text);
+}
+
+.hint,
+.muted {
+  color: var(--muted);
+}
+
+.passText {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.flakyText {
+  color: #d9a01a;
+}
+
+/* ---------- The button ---------- */
+.pressArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.keycap {
+  --depth: 8px;
+  position: relative;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 70%, #000);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 14px 24px -8px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: box-shadow 0.15s;
+}
+
+.keycapTop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent) 60%);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: translateY(calc(var(--depth) * -1));
+  transition: transform 0.08s ease-out;
+}
+
+.keycap:hover .keycapTop {
+  transform: translateY(calc(var(--depth) * -1 - 2px));
+}
+
+.keycap:active .keycapTop {
+  transform: translateY(-1px);
+}
+
+.keycap:active {
+  box-shadow: 0 4px 8px -4px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.keycap:disabled {
+  cursor: progress;
+}
+
+.keycap:disabled .keycapTop {
+  transform: translateY(-2px);
+  filter: saturate(0.6);
+}
+
+/* Gentle pulse ring until the first press */
+.invite::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: ring 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.pressLabel {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes ring {
+  0% { opacity: 0.6; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+@media (width >= 800px) {
+  .window {
+    font-size: 14px;
+  }
+}
