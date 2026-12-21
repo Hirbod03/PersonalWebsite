@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './TestRunner.module.css';
 
-// The "suite" is a light-hearted take on the resume
+// The "suite" is a light-hearted take on the resume, written as an XCTest case
 const TESTS = [
-  'tests iOS and Android apps',
-  'automates real-device runs with Perfecto',
-  'verifies APIs with Postman',
-  'writes Playwright suites',
-  'builds web apps on the side',
-  'presses buttons professionally',
+  'testIOSAndAndroidApps',
+  'testRealDeviceRunsOnPerfecto',
+  'testAPIsWithPostman',
+  'testPlaywrightSuites',
+  'testWebAppsOnTheSide',
+  'testPressesButtons',
 ];
 const FLAKY_INDEX = TESTS.length - 1;
 const STORAGE_KEY = 'buttonPresses';
@@ -17,6 +17,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const seconds = ms => `${(ms / 1000).toFixed(3)}s`;
 
 const ICONS = { idle: '○', running: '◌', pass: '✓', fail: '✗', retry: '↻' };
 
@@ -92,7 +94,7 @@ function TestRunner({ onPass }) {
       <div className={styles.window}>
         <div className={styles.titleBar}>
           <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
-          <span className={styles.fileName}>hirbod.spec.ts</span>
+          <span className={styles.fileName}>HirbodTests.swift</span>
           <span className={styles.counter} title="Times this button has been pressed in this browser">
             presses: <b>{presses}</b>
           </span>
@@ -100,22 +102,23 @@ function TestRunner({ onPass }) {
 
         <div className={styles.body}>
           <p className={styles.describe}>
-            <span className={styles.keyword}>describe</span>(<span className={styles.string}>&apos;Hirbod&apos;</span>)
+            <span className={styles.keyword}>final class</span> <span className={styles.string}>HirbodTests</span>: <span className={styles.type}>XCTestCase</span> {'{'}
           </p>
           <ul className={styles.list}>
             {rows.map((row, i) => (
               <li key={TESTS[i]} className={styles[row.status]}>
                 <span className={styles.icon} aria-hidden="true">{ICONS[row.status]}</span>
                 <span className={styles.name}>
-                  {TESTS[i]}
-                  {row.status === 'fail' && <em className={styles.note}> flaky?</em>}
-                  {row.status === 'retry' && <em className={styles.note}> retry 1/2</em>}
-                  {row.retried && row.status === 'pass' && <em className={styles.note}> passed on retry</em>}
+                  {TESTS[i]}()
+                  {row.status === 'fail' && <>{" "}<em className={styles.note}>flaky?</em></>}
+                  {row.status === 'retry' && <>{" "}<em className={styles.note}>retrying 2/3</em></>}
+                  {row.retried && row.status === 'pass' && <>{" "}<em className={styles.note}>retried</em></>}
                 </span>
-                <span className={styles.ms}>{row.ms != null ? `${row.ms}ms` : ''}</span>
+                <span className={styles.ms}>{row.ms != null ? seconds(row.ms) : ''}</span>
               </li>
             ))}
           </ul>
+          <p className={styles.closing}>{'}'}</p>
         </div>
 
         <div className={styles.footer}>
@@ -124,10 +127,11 @@ function TestRunner({ onPass }) {
           </div>
           <p className={styles.summary} aria-live="polite">
             {phase === 'idle' && <span className={styles.hint}>Waiting for a button press…</span>}
-            {phase === 'running' && <span>Running {Math.min(done + 1, TESTS.length)}/{TESTS.length}…</span>}
+            {phase === 'running' && <span>Testing {Math.min(done + 1, TESTS.length)}/{TESTS.length}…</span>}
             {phase === 'done' && summary && (
               <>
-                <span className={styles.passText}>{summary.passed} passed</span>
+                <span className={styles.passText}>** TEST SUCCEEDED **</span>
+                <span className={styles.muted}> · {summary.passed} passed</span>
                 {summary.flaky && <span className={styles.flakyText}> · 1 flaky</span>}
                 <span className={styles.muted}> · {summary.seconds}s</span>
               </>

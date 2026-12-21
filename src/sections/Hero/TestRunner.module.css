@@ -70,6 +70,19 @@
   color: var(--text);
 }
 
+.type {
+  color: #8a63d2;
+}
+
+[data-theme="dark"] .type {
+  color: #b392f0;
+}
+
+.closing {
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+
 .list {
   list-style: none;
   margin: 0;
@@ -88,6 +101,10 @@
   transition: color 0.2s;
 }
 
+.name {
+  overflow-wrap: anywhere;
+}
+
 .icon {
   font-weight: 700;
   text-align: center;
@@ -101,6 +118,7 @@
 
 .note {
   font-style: normal;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--muted);
 }
@@ -285,6 +303,30 @@
 @keyframes ring {
   0% { opacity: 0.6; transform: scale(0.9); }
   100% { opacity: 0; transform: scale(1.35); }
+}
+
+/* Long XCTest method names need a little more room on small phones */
+@media (width < 440px) {
+  .window,
+  .describe,
+  .summary {
+    font-size: 12px;
+  }
+
+  .body,
+  .footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .list {
+    padding-left: 0;
+  }
+
+  .list li {
+    grid-template-columns: 16px 1fr auto;
+    gap: 6px;
+  }
 }
 
 @media (width >= 800px) {
