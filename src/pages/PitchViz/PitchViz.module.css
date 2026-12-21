@@ -343,7 +343,8 @@
 
 .diff {
   opacity: 0.85;
-  animation: fadeIn 0.3s ease-out;
+  /* Wait for pitches to finish gliding (0.7s) before showing the hatch */
+  animation: fadeIn 0.3s ease-out 0.35s backwards;
 }
 
 .dims {
