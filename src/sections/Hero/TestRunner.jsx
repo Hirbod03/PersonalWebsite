@@ -7,8 +7,8 @@ const TESTS = [
   'testRealDeviceRunsOnPerfecto',
   'testAPIsWithPostman',
   'testReleaseRegressions',
-  'testWebAppsOnTheSide',
-  'testPressesButtons',
+  'testExploratoryPasses',
+  'testCIPipelines',
 ];
 const FLAKY_INDEX = TESTS.length - 1;
 const STORAGE_KEY = 'buttonPresses';

@@ -6,7 +6,7 @@ const experiences = [
     title: 'Mobile Quality Engineer',
     company: 'TCS',
     responsibilities: [
-      "Test RBC's iOS and Android banking apps across devices and OS versions, from new features to release regressions",
+      'Test iOS and Android banking apps across devices and OS versions, from new features to release regressions',
       'Automate real-device runs on Perfecto, validate backend APIs with Postman and triage defects with developers',
     ],
     typeOfEmployment: 'Full-time',
