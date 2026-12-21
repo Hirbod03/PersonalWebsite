@@ -88,10 +88,15 @@ function Stage({ pitches, refPitch, active, anchor, showDims, showDiff, onHover,
   const primary = active ?? ordered[0]
   const diffOther = showDiff && active && refPitch && active.key !== refPitch.key ? refPitch : null
 
-  const box = (p, extra = {}) => {
+  // Static geometry for the difference layer. Browsers don't reliably repaint
+  // masks while their contents animate, so these use plain x/y (no CSS
+  // transition) and the whole layer is rebuilt whenever the pairing or the
+  // anchor changes, fading in once the pitches have glided into place.
+  const box = p => {
     const { x, y } = pos(p)
-    return { width: p.length, height: p.width, rx: CORNER_RADIUS[p.sport] ?? 0, style: { transform: `translate(${x}px, ${y}px)` }, className: styles.move, ...extra }
+    return { x, y, width: p.length, height: p.width, rx: CORNER_RADIUS[p.sport] ?? 0 }
   }
+  const diffKey = diffOther ? `${active.key}|${diffOther.key}|${anchor}` : ''
 
   const label = (p) => `${p.name}, ${fmt(p.length)} by ${fmt(p.width)} metres`
 
@@ -115,11 +120,11 @@ function Stage({ pitches, refPitch, active, anchor, showDims, showDiff, onHover,
         ))}
         {diffOther && (
           <>
-            <mask id="pv-a-not-b" maskUnits="userSpaceOnUse" x={-pad} y={-pad} width={maxL + pad * 2} height={maxW + pad * 2}>
+            <mask key={`a-${diffKey}`} id="pv-a-not-b" maskUnits="userSpaceOnUse" x={-pad} y={-pad} width={maxL + pad * 2} height={maxW + pad * 2}>
               <rect {...box(active)} fill="white" />
               <rect {...box(diffOther)} fill="black" />
             </mask>
-            <mask id="pv-b-not-a" maskUnits="userSpaceOnUse" x={-pad} y={-pad} width={maxL + pad * 2} height={maxW + pad * 2}>
+            <mask key={`b-${diffKey}`} id="pv-b-not-a" maskUnits="userSpaceOnUse" x={-pad} y={-pad} width={maxL + pad * 2} height={maxW + pad * 2}>
               <rect {...box(diffOther)} fill="white" />
               <rect {...box(active)} fill="black" />
             </mask>
@@ -149,7 +154,7 @@ function Stage({ pitches, refPitch, active, anchor, showDims, showDiff, onHover,
 
       {/* Where the focused pitch and the reference differ */}
       {diffOther && (
-        <g className={styles.diff} pointerEvents="none">
+        <g key={diffKey} className={styles.diff} pointerEvents="none">
           <rect {...box(active)} fill={`url(#pv-hatch-${active.color.slice(1)})`} mask="url(#pv-a-not-b)" />
           <rect {...box(diffOther)} fill={`url(#pv-hatch-${diffOther.color.slice(1)})`} mask="url(#pv-b-not-a)" />
         </g>
