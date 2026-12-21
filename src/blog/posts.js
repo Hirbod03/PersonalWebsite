@@ -49,6 +49,8 @@ function slugFromPath(path) {
 }
 
 function toPost(path, raw) {
+  // Drafts arrive empty in production builds (see vite.config.js)
+  if (!raw) return null;
   const { data, body } = parseFrontmatter(raw);
   const slug = slugFromPath(path);
   const words = body.trim().split(/\s+/).filter(Boolean).length;
@@ -70,7 +72,8 @@ function toPost(path, raw) {
   };
 }
 
-// Drafts show up with `npm run dev` so you can preview them, never in a build.
+// Drafts show up with `npm run dev` so you can preview them. In a build they're
+// already stripped by vite.config.js; this filter is a second line of defence.
 const showDrafts = import.meta.env.DEV;
 
 export const posts = Object.entries(files)
