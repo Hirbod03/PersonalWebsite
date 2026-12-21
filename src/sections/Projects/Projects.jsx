@@ -26,21 +26,21 @@ const featured = {
 
 const projects = [
   {
-    name: 'Shell in C',
-    language: 'C',
-    description:
-      'A POSIX-style shell written from scratch: builtins, PATH lookup, quoting, pipelines, > >> 2> redirection and tab completion in raw terminal mode.',
-    tags: ['C', 'POSIX', 'CMake'],
-    link: `${GITHUB}/shell-c`,
-  },
-  {
     name: 'PitchViz',
     language: 'React',
     description:
-      'See how football pitches really compare in size. Overlay stadiums and other sports to scale, spot exactly where they differ, and share the link.',
+    'See how football pitches really compare in size. Overlay stadiums and other sports to scale, spot exactly where they differ, and share the link.',
     tags: ['React', 'JavaScript'],
     link: '/pitchviz',
     live: true,
+  },
+  {
+    name: 'C-Shell',
+    language: 'C',
+    description:
+      'She sells seashells by the seashore. The shells she sells are surely seashells. So if she sells shells on the seashore, Im sure she sells seashore shells.',
+    tags: ['C', 'POSIX', 'CMake'],
+    link: `${GITHUB}/shell-c`,
   },
 ];
 
