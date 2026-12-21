@@ -38,7 +38,7 @@ const projects = [
     name: 'C-Shell',
     language: 'C',
     description:
-      'She sells seashells by the seashore. The shells she sells are surely seashells. So if she sells shells on the seashore, Im sure she sells seashore shells.',
+      'She sells seashells by the seashore. The shells she sells are surely seashells. So if she sells shells on the seashore, I\'m sure she sells seashore shells.',
     tags: ['C', 'POSIX', 'CMake'],
     link: `${GITHUB}/shell-c`,
   },
