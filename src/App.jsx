@@ -9,6 +9,7 @@ import Hero from './sections/Hero/Hero'
 const Experience = lazy(() => import('./sections/Experience/Experience'))
 const Projects = lazy(() => import('./sections/Projects/Projects'))
 const Skills = lazy(() => import('./sections/Skills/Skills'))
+const Blog = lazy(() => import('./sections/Blog/Blog'))
 const Contact = lazy(() => import('./sections/Contact/Contact'))
 const BackToTopButton = lazy(() => import('./sections/BackToTop/BackToTopButton'))
 
@@ -31,6 +32,9 @@ function App() {
             </Suspense>
             <Suspense fallback={<SectionPlaceholder minHeight="320px" />}>
                <Skills />
+            </Suspense>
+            <Suspense fallback={null}>
+               <Blog />
             </Suspense>
             <Suspense fallback={<SectionPlaceholder minHeight="480px" />}>
                <Contact />
