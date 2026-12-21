@@ -5,6 +5,7 @@ import { useTheme } from '../../common/ThemeContext.jsx';
 const links = [
   { href: '#hero', label: 'Home' },
   { href: '#experience', label: 'Experience' },
+  { href: '#projects', label: 'Projects' },
   { href: '#skills', label: 'Skills' },
   { href: '#contact', label: 'Contact' },
 ];

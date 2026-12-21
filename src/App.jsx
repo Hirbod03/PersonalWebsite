@@ -7,6 +7,7 @@ import Hero from './sections/Hero/Hero'
 
 // Lazy-load below-the-fold sections to shorten the critical path
 const Experience = lazy(() => import('./sections/Experience/Experience'))
+const Projects = lazy(() => import('./sections/Projects/Projects'))
 const Skills = lazy(() => import('./sections/Skills/Skills'))
 const Contact = lazy(() => import('./sections/Contact/Contact'))
 const BackToTopButton = lazy(() => import('./sections/BackToTop/BackToTopButton'))
@@ -24,6 +25,9 @@ function App() {
             <Hero />
             <Suspense fallback={<SectionPlaceholder minHeight="520px" />}>
                <Experience />
+            </Suspense>
+            <Suspense fallback={<SectionPlaceholder minHeight="900px" />}>
+               <Projects />
             </Suspense>
             <Suspense fallback={<SectionPlaceholder minHeight="320px" />}>
                <Skills />
