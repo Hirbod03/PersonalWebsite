@@ -1,38 +1,43 @@
-
 # PersonalWebsite
 
-Welcome to my PersonalWebsite repository! This project showcases my portfolio and demonstrates my skills in front-end development.
-Website is live at [hirbod.site]
+My personal site: who I am, where I've worked, what I build, and a way to get in touch.
 
-## Features
+Live at **[hirbod.site](https://hirbod.site)**
 
-- **Home Page**: An introduction to who I am and what I do.
-- **Projects**: A detailed view of my projects, including descriptions and technologies used.
-- **Contact**: A form to get in touch with me directly through the website.
+## What's on it
 
-## Technologies Used
+- **Hero**: an intro, resume download and social links, plus an interactive test runner. Press the button to run a small "suite" (sometimes with a flaky test) while the dot field behind it reacts to your cursor.
+- **Experience**: roles, dates and what I did in each.
+- **Skills**: languages, testing tools, and web tooling.
+- **Contact**: a form that posts to Formspree.
+- **Light and dark themes**, saved per browser.
+- **[/pitchviz](https://hirbod.site/pitchviz)**: a separate tool for comparing football pitch sizes.
 
-- **React**: For building the user interface.
-- **Vite**: For bundling and serving the application.
-- **JavaScript, CSS, HTML**: Core web technologies.
-- **ESLint**: For maintaining code quality.
+## Built with
 
-## Getting Started
-To get a local copy up and running, follow these steps:
+- React 18 and Vite
+- CSS Modules with shared design tokens (`src/App.css`)
+- A canvas for the hero's dot field; no UI or animation libraries
+- ESLint
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Hirbod03/PersonalWebsite.git
-   ```
-2. **Navigate to the project directory**:
-   ```bash
-   cd PersonalWebsite
-   ```
-3. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-4. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
+## Getting started
+
+```bash
+git clone https://github.com/Hirbod03/PersonalWebsite.git
+cd PersonalWebsite
+pnpm install
+pnpm dev        # http://localhost:5173
+```
+
+Other scripts: `pnpm build` (production build to `dist/`), `pnpm preview` (serve that build) and `pnpm lint`.
+
+## Project layout
+
+```
+src/
+  App.jsx, App.css      page layout and design tokens
+  common/               theme context
+  sections/             one folder per section (Hero, Experience, Skills, Contact, …)
+  pages/PitchViz/       the /pitchviz page
+public/                 static files served as-is (favicon, social preview image)
+```

@@ -16,6 +16,10 @@ export const ThemeProvider = ({children}) => {
     // Update the document body attribute and localStorage when theme changes
     useEffect(() => {
         document.body.setAttribute('data-theme', theme)
+        document.documentElement.style.colorScheme = theme
+        // Keep the mobile browser chrome in step with the page background
+        document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'dark' ? '#0c0d0f' : '#f5f4ef')
         localStorage.setItem('theme', theme)
     }, [theme])
 
