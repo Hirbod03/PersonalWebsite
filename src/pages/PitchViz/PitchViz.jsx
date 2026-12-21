@@ -1,877 +1,626 @@
-import { useEffect, useRef } from 'react'
-import './PitchViz.css'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import '../../App.css'
+import styles from './PitchViz.module.css'
+import { useTheme } from '../../common/ThemeContext.jsx'
+import Markings from './Markings.jsx'
+import { AREA_UNITS, CORNER_RADIUS, DEFAULT_IDS, LIBRARY, MAX_PITCHES, PALETTE, PRESETS, SCENARIOS } from './data.js'
 
-const PitchViz = () => {
-  const rootRef = useRef(null)
+/* ---------- helpers ---------- */
 
+const area = p => p.length * p.width
+const fmt = (n, d = 1) => Number(n.toFixed(d)).toLocaleString('en', { maximumFractionDigits: d })
+const fmtSigned = (n, unit = '', d = 1) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n), d) + unit
+const sameSize = (a, b) => a.length === b.length && a.width === b.width
+
+// Custom pitches live in the URL as  c:<name>:<length>x<width>
+function decodeEntry(token) {
+  if (PRESETS[token]) return { ...PRESETS[token] }
+  const m = /^c:(.+):([\d.]+)x([\d.]+)$/.exec(token)
+  if (!m) return null
+  return { id: token, name: m[1], length: Number(m[2]), width: Number(m[3]), sport: 'football', custom: true }
+}
+
+function withColors(list) {
+  return list.slice(0, MAX_PITCHES).map((p, i) => ({ ...p, color: PALETTE[i] }))
+}
+
+function nextColor(pitches) {
+  return PALETTE.find(c => !pitches.some(p => p.color === c)) ?? PALETTE[0]
+}
+
+// "about 1.9 tennis courts": picks the biggest unit that fits at least once
+function friendlyArea(m2) {
+  const unit = [...AREA_UNITS].reverse().find(u => m2 / u.area >= 1)
+  if (!unit) return `${fmt(m2, 0)} m²`
+  const n = m2 / unit.area
+  return `about ${fmt(n, n < 10 ? 1 : 0)} ${n >= 1.05 ? unit.plural : unit.name}`
+}
+
+/* ---------- small icons ---------- */
+
+const Icon = ({ d, size = 16, fill = 'none' }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+const ICONS = {
+  back: 'M19 12H5M11 18l-6-6 6-6',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  eyeOff: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  x: 'M18 6 6 18M6 6l12 12',
+  link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',
+  check: 'M5 12l5 5L20 7',
+  plus: 'M12 5v14M5 12h14',
+}
+
+/* ---------- the stage (SVG, drawn in metres) ---------- */
+
+function Stage({ pitches, refPitch, active, anchor, showDims, showDiff, onHover, onPin }) {
+  const svgRef = useRef(null)
+  const [pxWidth, setPxWidth] = useState(800)
   useEffect(() => {
-    if (!rootRef.current) return undefined
-
-    const previousBodyMargin = document.body.style.margin
-    document.body.style.margin = '0'
-    document.body.classList.add('pitchviz-body')
-    const rootEl = document.getElementById('root')
-    if (rootEl) {
-      rootEl.classList.add('pitchviz-root')
-    }
-
-    class FieldMasterApp {
-      constructor(rootEl) {
-        this.rootEl = rootEl
-        this.selectedPitches = []
-        this.anchorMode = 'center'
-        this.scale = { pixelsPerMeter: 1, maxLength: 0, maxWidth: 0 }
-        this.colors = [
-          '#00ff9d', '#00d4ff', '#ff6b35', '#ffd23f', '#ee6c4d',
-          '#9b59b6', '#e74c3c', '#f39c12', '#1abc9c', '#3498db'
-        ]
-        this.currentTheme = 'dark'
-        this.handlers = []
-        this.init()
-      }
-
-      init() {
-        this.setupEventListeners()
-        this.renderSuggestions()
-        this.updateVisualization()
-        this.applyTheme()
-        window.fieldMaster = this
-      }
-
-      destroy() {
-        this.handlers.forEach(({ target, type, handler }) => {
-          target.removeEventListener(type, handler)
-        })
-        this.handlers = []
-        if (window.fieldMaster === this) {
-          delete window.fieldMaster
-        }
-      }
-
-      addListener(target, type, handler) {
-        target.addEventListener(type, handler)
-        this.handlers.push({ target, type, handler })
-      }
-
-      setupEventListeners() {
-        const themeToggle = this.rootEl.querySelector('#themeToggle')
-        const pitchForm = this.rootEl.querySelector('#pitchForm')
-        const anchorRadios = this.rootEl.querySelectorAll('input[name="anchor"]')
-
-        if (themeToggle) {
-          this.addListener(themeToggle, 'click', () => this.toggleTheme())
-        }
-
-        if (pitchForm) {
-          this.addListener(pitchForm, 'submit', (e) => {
-            e.preventDefault()
-            this.addCustomPitch()
-          })
-        }
-
-        anchorRadios.forEach((radio) => {
-          this.addListener(radio, 'change', (e) => {
-            this.anchorMode = e.target.value
-            this.renderVisualization()
-          })
-        })
-
-        this.addListener(window, 'resize', () => {
-          if (this.selectedPitches.length > 0) {
-            this.calculateScale()
-            this.renderVisualization()
-          }
-        })
-      }
-
-      toggleTheme() {
-        this.currentTheme = this.currentTheme === 'dark' ? 'light' : 'dark'
-        this.applyTheme()
-      }
-
-      applyTheme() {
-        this.rootEl.setAttribute('data-theme', this.currentTheme)
-      }
-
-      addCustomPitch() {
-        const name = this.rootEl.querySelector('#pitchName')?.value.trim()
-        const length = parseFloat(this.rootEl.querySelector('#pitchLength')?.value)
-        const width = parseFloat(this.rootEl.querySelector('#pitchWidth')?.value)
-
-        if (!name || !length || !width) return
-
-        if (this.selectedPitches.some((p) => p.name === name)) {
-          alert('A pitch with this name already exists!')
-          return
-        }
-
-        const newPitch = { name, length, width }
-        this.selectedPitches.push(newPitch)
-        this.rootEl.querySelector('#pitchForm')?.reset()
-        this.updateSelectedPitches()
-        this.calculateScale()
-        this.updateVisualization()
-      }
-
-      renderSuggestions() {
-        const grid = this.rootEl.querySelector('#suggestionsGrid')
-        if (!grid) return
-        grid.innerHTML = ''
-
-        SUGGESTED_PITCHES.slice(0, 12).forEach((pitch) => {
-          const button = document.createElement('button')
-          button.className = 'suggestion-item'
-          button.textContent = `${pitch.name}`
-          button.dataset.pitchName = pitch.name
-
-          const isAdded = this.selectedPitches.some((p) => p.name === pitch.name)
-          if (isAdded) {
-            button.classList.add('added')
-          }
-
-          button.addEventListener('click', () => this.addSuggestedPitch(pitch, button))
-          grid.appendChild(button)
-        })
-      }
-
-      addSuggestedPitch(pitch, button) {
-        const existingIndex = this.selectedPitches.findIndex((p) => p.name === pitch.name)
-
-        if (existingIndex !== -1) {
-          this.removePitch(existingIndex)
-          return
-        }
-
-        this.selectedPitches.push(pitch)
-
-        if (button) {
-          button.classList.add('added')
-        }
-
-        this.updateSelectedPitches()
-        this.calculateScale()
-        this.updateVisualization()
-      }
-
-      updateSelectedPitches() {
-        const container = this.rootEl.querySelector('#selectedList')
-        const countElement = this.rootEl.querySelector('#selectedCount')
-        if (!container || !countElement) return
-
-        container.innerHTML = ''
-        countElement.textContent = this.selectedPitches.length
-
-        this.selectedPitches.forEach((pitch, index) => {
-          const item = document.createElement('div')
-          item.className = 'selected-item'
-
-          const color = this.colors[index % this.colors.length]
-          const area = (pitch.length * pitch.width).toFixed(0)
-
-          item.innerHTML = `
-            <div class="selected-info">
-              <div class="selected-name" style="color: ${color};">${pitch.name}</div>
-              <div class="selected-dims">${pitch.length} x ${pitch.width}m • ${area} m²</div>
-            </div>
-            <button class="remove-btn" onclick="fieldMaster.removePitch(${index})">x</button>
-          `
-
-          container.appendChild(item)
-        })
-      }
-
-      removePitch(index) {
-        const removedPitch = this.selectedPitches[index]
-        this.selectedPitches.splice(index, 1)
-
-        if (removedPitch) {
-          const suggestionButton = this.rootEl.querySelector(
-            `.suggestion-item[data-pitch-name="${removedPitch.name}"]`
-          )
-          if (suggestionButton) {
-            suggestionButton.classList.remove('added')
-          }
-        }
-
-        this.updateSelectedPitches()
-        this.calculateScale()
-        this.updateVisualization()
-      }
-
-      calculateScale() {
-        if (this.selectedPitches.length === 0) {
-          this.scale = { pixelsPerMeter: 1, maxLength: 0, maxWidth: 0 }
-          return
-        }
-
-        this.scale.maxLength = Math.max(...this.selectedPitches.map((p) => p.length))
-        this.scale.maxWidth = Math.max(...this.selectedPitches.map((p) => p.width))
-
-        const container = this.rootEl.querySelector('#pitchOverlayArea')
-        if (!container) return
-
-        const containerRect = container.getBoundingClientRect()
-        const availableWidth = containerRect.width * 0.85
-        const availableHeight = containerRect.height * 0.85
-
-        const scaleX = availableWidth / this.scale.maxLength
-        const scaleY = availableHeight / this.scale.maxWidth
-
-        this.scale.pixelsPerMeter = Math.min(scaleX, scaleY)
-        this.updateScaleInfo()
-      }
-
-      updateScaleInfo() {
-        const scaleInfo = this.rootEl.querySelector('#scaleInfo')
-        if (!scaleInfo) return
-
-        if (this.selectedPitches.length > 0) {
-          scaleInfo.textContent = `Scale: ${this.scale.pixelsPerMeter.toFixed(2)} px/m`
-        } else {
-          scaleInfo.textContent = ''
-        }
-      }
-
-      updateVisualization() {
-        const vizTitle = this.rootEl.querySelector('#vizTitle')
-        const emptyState = this.rootEl.querySelector('#emptyState')
-
-        if (!vizTitle || !emptyState) return
-
-        if (this.selectedPitches.length === 0) {
-          vizTitle.textContent = 'Add pitches to begin'
-          emptyState.style.display = 'block'
-          this.clearVisualization()
-          return
-        }
-
-        emptyState.style.display = 'none'
-        vizTitle.textContent = `Analyzing ${this.selectedPitches.length} Football Pitches`
-        this.renderVisualization()
-        this.renderLegend()
-      }
-
-      clearVisualization() {
-        const overlay = this.rootEl.querySelector('#pitchOverlayArea')
-        const legend = this.rootEl.querySelector('#legendContent')
-        if (!overlay || !legend) return
-
-        overlay.innerHTML = '<div class="empty-state" id="emptyState"><div class="empty-icon">⚽</div><h3>Ready?</h3><p>Add your first pitch to begin comparison</p></div>'
-        legend.innerHTML = ''
-      }
-
-      renderVisualization() {
-        const overlayArea = this.rootEl.querySelector('#pitchOverlayArea')
-        if (!overlayArea) return
-
-        const existingPitches = overlayArea.querySelectorAll('.pitch-rectangle')
-        existingPitches.forEach((pitch) => pitch.remove())
-
-        if (this.selectedPitches.length === 0) return
-
-        const containerRect = overlayArea.getBoundingClientRect()
-        const centerX = containerRect.width / 2
-        const centerY = containerRect.height / 2
-
-        this.selectedPitches.forEach((pitch, index) => {
-          const color = this.colors[index % this.colors.length]
-          const pitchEl = this.createPitchElement(pitch, index, color)
-          overlayArea.appendChild(pitchEl)
-        })
-
-        setTimeout(() => {
-          this.calculateScale()
-          this.updatePitchPositions(centerX, centerY)
-        }, 50)
-      }
-
-      createPitchElement(pitch, index, color) {
-        const pitchEl = document.createElement('div')
-        pitchEl.className = 'pitch-rectangle overlay-pitch pitch-animated'
-        pitchEl.dataset.pitchIndex = index
-        pitchEl.style.borderColor = color
-
-        setTimeout(() => {
-          pitchEl.classList.remove('pitch-animated')
-        }, 500)
-
-        this.addHoverEffects(pitchEl, pitch, index)
-        return pitchEl
-      }
-
-      updatePitchPositions(centerX, centerY) {
-        const pitchElements = this.rootEl.querySelectorAll('.overlay-pitch')
-        pitchElements.forEach((pitchEl, index) => {
-          const pitch = this.selectedPitches[index]
-          if (!pitch) return
-
-          const width = pitch.length * this.scale.pixelsPerMeter
-          const height = pitch.width * this.scale.pixelsPerMeter
-
-          let left
-          let top
-
-          if (this.anchorMode === 'center') {
-            left = centerX - width / 2
-            top = centerY - height / 2
-          } else {
-            left = centerX - (this.scale.maxLength * this.scale.pixelsPerMeter) / 2
-            top = centerY + (this.scale.maxWidth * this.scale.pixelsPerMeter) / 2 - height
-          }
-
-          pitchEl.style.width = `${width}px`
-          pitchEl.style.height = `${height}px`
-          pitchEl.style.left = `${left}px`
-          pitchEl.style.top = `${top}px`
-
-          if (this.selectedPitches.length > 1) {
-            pitchEl.style.background = `${this.colors[index % this.colors.length]}15`
-          }
-
-          // Add pitch markings to the first pitch
-          if (index === 0) {
-            this.renderPitchMarkings(pitchEl, pitch, width, height)
-          }
-        })
-      }
-
-      createPitchMarkingsSVG(pitch, pixelWidth, pixelHeight) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        svg.setAttribute('class', 'pitch-markings')
-        svg.setAttribute('width', pixelWidth)
-        svg.setAttribute('height', pixelHeight)
-        svg.setAttribute('viewBox', `0 0 ${pitch.length} ${pitch.width}`)
-        svg.style.position = 'absolute'
-        svg.style.top = '0'
-        svg.style.left = '0'
-        svg.style.pointerEvents = 'none'
-        svg.setAttribute('preserveAspectRatio', 'none')
-
-        const lineColor = this.getMarkingColor()
-        const lineWidth = 0.15
-
-        // Helper to create SVG lines
-        const createLine = (x1, y1, x2, y2) => {
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-          line.setAttribute('x1', x1)
-          line.setAttribute('y1', y1)
-          line.setAttribute('x2', x2)
-          line.setAttribute('y2', y2)
-          line.setAttribute('stroke', lineColor)
-          line.setAttribute('stroke-width', lineWidth)
-          return line
-        }
-
-        // Helper to create SVG circles
-        const createCircle = (cx, cy, r) => {
-          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-          circle.setAttribute('cx', cx)
-          circle.setAttribute('cy', cy)
-          circle.setAttribute('r', r)
-          circle.setAttribute('stroke', lineColor)
-          circle.setAttribute('stroke-width', lineWidth)
-          circle.setAttribute('fill', 'none')
-          return circle
-        }
-
-        // Center line
-        svg.appendChild(createLine(pitch.length / 2, 0, pitch.length / 2, pitch.width))
-
-        // Center circle
-        svg.appendChild(createCircle(pitch.length / 2, pitch.width / 2, 9.15))
-
-        // Center spot
-        const spot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        spot.setAttribute('cx', pitch.length / 2)
-        spot.setAttribute('cy', pitch.width / 2)
-        spot.setAttribute('r', 0.3)
-        spot.setAttribute('fill', lineColor)
-        svg.appendChild(spot)
-
-        // Penalty areas
-        const penaltyLength = 16.5
-        const penaltyWidth = 40.32
-
-        // Left penalty area
-        svg.appendChild(createLine(penaltyLength, (pitch.width - penaltyWidth) / 2, penaltyLength, (pitch.width + penaltyWidth) / 2))
-        svg.appendChild(createLine(penaltyLength, (pitch.width - penaltyWidth) / 2, 0, (pitch.width - penaltyWidth) / 2))
-        svg.appendChild(createLine(penaltyLength, (pitch.width + penaltyWidth) / 2, 0, (pitch.width + penaltyWidth) / 2))
-
-        // Right penalty area
-        svg.appendChild(createLine(pitch.length - penaltyLength, (pitch.width - penaltyWidth) / 2, pitch.length - penaltyLength, (pitch.width + penaltyWidth) / 2))
-        svg.appendChild(createLine(pitch.length - penaltyLength, (pitch.width - penaltyWidth) / 2, pitch.length, (pitch.width - penaltyWidth) / 2))
-        svg.appendChild(createLine(pitch.length - penaltyLength, (pitch.width + penaltyWidth) / 2, pitch.length, (pitch.width + penaltyWidth) / 2))
-
-        // Goal areas
-        const goalLength = 5.5
-        const goalWidth = 18.32
-
-        // Left goal area
-        svg.appendChild(createLine(goalLength, (pitch.width - goalWidth) / 2, goalLength, (pitch.width + goalWidth) / 2))
-        svg.appendChild(createLine(goalLength, (pitch.width - goalWidth) / 2, 0, (pitch.width - goalWidth) / 2))
-        svg.appendChild(createLine(goalLength, (pitch.width + goalWidth) / 2, 0, (pitch.width + goalWidth) / 2))
-
-        // Right goal area
-        svg.appendChild(createLine(pitch.length - goalLength, (pitch.width - goalWidth) / 2, pitch.length - goalLength, (pitch.width + goalWidth) / 2))
-        svg.appendChild(createLine(pitch.length - goalLength, (pitch.width - goalWidth) / 2, pitch.length, (pitch.width - goalWidth) / 2))
-        svg.appendChild(createLine(pitch.length - goalLength, (pitch.width + goalWidth) / 2, pitch.length, (pitch.width + goalWidth) / 2))
-
-        // Corner arcs (1 meter radius)
-        const cornerRadius = 1
-        const corners = [
-          { x: 0, y: 0 },
-          { x: pitch.length, y: 0 },
-          { x: 0, y: pitch.width },
-          { x: pitch.length, y: pitch.width }
-        ]
-
-        corners.forEach((corner) => {
-          svg.appendChild(createCircle(corner.x, corner.y, cornerRadius))
-        })
-
-        // Penalty kick spots
-        const penaltySpotDist = 11
-        const spotSize = 0.25
-
-        // Left penalty spot
-        const leftSpot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        leftSpot.setAttribute('cx', penaltySpotDist)
-        leftSpot.setAttribute('cy', pitch.width / 2)
-        leftSpot.setAttribute('r', spotSize)
-        leftSpot.setAttribute('fill', lineColor)
-        svg.appendChild(leftSpot)
-
-        // Right penalty spot
-        const rightSpot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        rightSpot.setAttribute('cx', pitch.length - penaltySpotDist)
-        rightSpot.setAttribute('cy', pitch.width / 2)
-        rightSpot.setAttribute('r', spotSize)
-        rightSpot.setAttribute('fill', lineColor)
-        svg.appendChild(rightSpot)
-
-        return svg
-      }
-
-      getMarkingColor() {
-        return this.currentTheme === 'dark' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.3)'
-      }
-
-      renderPitchMarkings(pitchEl, pitch, pixelWidth, pixelHeight) {
-        // Remove existing markings
-        const existingMarkings = pitchEl.querySelector('.pitch-markings')
-        if (existingMarkings) {
-          existingMarkings.remove()
-        }
-
-        const svg = this.createPitchMarkingsSVG(pitch, pixelWidth, pixelHeight)
-        pitchEl.appendChild(svg)
-      }
-
-      createFootballerSVG(height, width) {
-        const footballerHeight = height * this.scale.pixelsPerMeter
-        const footballerWidth = width * this.scale.pixelsPerMeter
-
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        svg.setAttribute('class', 'footballer')
-        svg.setAttribute('viewBox', '0 0 20 60')
-        svg.style.width = `${footballerWidth}px`
-        svg.style.height = `${footballerHeight}px`
-        svg.style.position = 'absolute'
-        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
-
-        const playerColor = 'currentColor'
-
-        // Head
-        const head = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        head.setAttribute('cx', 10)
-        head.setAttribute('cy', 8)
-        head.setAttribute('r', 5)
-        head.setAttribute('fill', playerColor)
-        head.setAttribute('opacity', '0.8')
-        svg.appendChild(head)
-
-        // Body
-        const body = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-        body.setAttribute('x', 8)
-        body.setAttribute('y', 14)
-        body.setAttribute('width', 4)
-        body.setAttribute('height', 16)
-        body.setAttribute('fill', playerColor)
-        body.setAttribute('opacity', '0.9')
-        svg.appendChild(body)
-
-        // Left arm
-        const leftArm = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        leftArm.setAttribute('x1', 8)
-        leftArm.setAttribute('y1', 16)
-        leftArm.setAttribute('x2', 3)
-        leftArm.setAttribute('y2', 24)
-        leftArm.setAttribute('stroke', playerColor)
-        leftArm.setAttribute('stroke-width', 1.5)
-        leftArm.setAttribute('opacity', '0.8')
-        svg.appendChild(leftArm)
-
-        // Right arm
-        const rightArm = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        rightArm.setAttribute('x1', 12)
-        rightArm.setAttribute('y1', 16)
-        rightArm.setAttribute('x2', 17)
-        rightArm.setAttribute('y2', 24)
-        rightArm.setAttribute('stroke', playerColor)
-        rightArm.setAttribute('stroke-width', 1.5)
-        rightArm.setAttribute('opacity', '0.8')
-        svg.appendChild(rightArm)
-
-        // Left leg
-        const leftLeg = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        leftLeg.setAttribute('x1', 9)
-        leftLeg.setAttribute('y1', 30)
-        leftLeg.setAttribute('x2', 7)
-        leftLeg.setAttribute('y2', 50)
-        leftLeg.setAttribute('stroke', playerColor)
-        leftLeg.setAttribute('stroke-width', 2)
-        leftLeg.setAttribute('opacity', '0.9')
-        svg.appendChild(leftLeg)
-
-        // Right leg
-        const rightLeg = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        rightLeg.setAttribute('x1', 11)
-        rightLeg.setAttribute('y1', 30)
-        rightLeg.setAttribute('x2', 13)
-        rightLeg.setAttribute('y2', 50)
-        rightLeg.setAttribute('stroke', playerColor)
-        rightLeg.setAttribute('stroke-width', 2)
-        rightLeg.setAttribute('opacity', '0.9')
-        svg.appendChild(rightLeg)
-
-        // Left foot
-        const leftFoot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        leftFoot.setAttribute('cx', 7)
-        leftFoot.setAttribute('cy', 52)
-        leftFoot.setAttribute('r', 1.2)
-        leftFoot.setAttribute('fill', playerColor)
-        svg.appendChild(leftFoot)
-
-        // Right foot
-        const rightFoot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        rightFoot.setAttribute('cx', 13)
-        rightFoot.setAttribute('cy', 52)
-        rightFoot.setAttribute('r', 1.2)
-        rightFoot.setAttribute('fill', playerColor)
-        svg.appendChild(rightFoot)
-
-        return svg
-      }
-
-      renderFootballer(pitchEl, pitch, pixelWidth, pixelHeight) {
-        // Remove existing footballer
-        const existingFootballer = pitchEl.querySelector('.footballer')
-        if (existingFootballer) {
-          existingFootballer.remove()
-        }
-
-        const footballerSVG = this.createFootballerSVG(this.footballerHeight, this.footballerWidth)
-        footballerSVG.style.left = `${pixelWidth * 0.15}px`
-        footballerSVG.style.top = `${pixelHeight * 0.4}px`
-        footballerSVG.style.color = this.colors[0]
-        footballerSVG.style.zIndex = '5'
-        footballerSVG.classList.toggle('footballer-highlighted', this.highlightFootballer)
-
-        pitchEl.appendChild(footballerSVG)
-
-        // Add label with dimensions
-        this.addFootballerLabel(pitchEl)
-      }
-
-      addFootballerLabel(pitchEl) {
-        // Remove existing label
-        const existingLabel = pitchEl.querySelector('.footballer-label')
-        if (existingLabel) {
-          existingLabel.remove()
-        }
-
-        const label = document.createElement('div')
-        label.className = 'footballer-label'
-        label.style.position = 'absolute'
-        label.style.bottom = '10px'
-        label.style.left = '10px'
-        label.style.backgroundColor = this.currentTheme === 'dark' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(255, 255, 255, 0.6)'
-        label.style.color = this.colors[0]
-        label.style.padding = '8px 12px'
-        label.style.borderRadius = '6px'
-        label.style.fontSize = '12px'
-        label.style.fontWeight = '500'
-        label.style.backdropFilter = 'blur(10px)'
-        label.style.border = `1px solid ${this.colors[0]}40`
-        label.textContent = `Footballer: ${this.footballerHeight.toFixed(2)}m × ${this.footballerWidth.toFixed(2)}m`
-        label.style.zIndex = '6'
-
-        pitchEl.appendChild(label)
-      }
-
-      renderLegend() {
-        const legend = this.rootEl.querySelector('#legendContent')
-        if (!legend) return
-        legend.innerHTML = ''
-
-        this.selectedPitches.forEach((pitch, index) => {
-          const color = this.colors[index % this.colors.length]
-          const legendItem = this.createLegendItem(pitch, color, index)
-          legend.appendChild(legendItem)
-        })
-      }
-
-      createLegendItem(pitch, color, index) {
-        const item = document.createElement('div')
-        item.className = 'legend-item'
-        item.dataset.pitchIndex = index
-
-        const area = (pitch.length * pitch.width).toFixed(0)
-
-        item.innerHTML = `
-          <div class="legend-color" style="border-color: ${color}; background: ${color}20;"></div>
-          <div class="legend-info">
-            <div class="legend-name">${pitch.name}</div>
-            <div class="legend-dims">${pitch.length} × ${pitch.width}m • ${area} m²</div>
-          </div>
-        `
-
-        item.addEventListener('mouseenter', () => this.highlightPitch(index))
-        item.addEventListener('mouseleave', () => this.removeHighlight(index))
-
-        return item
-      }
-
-      highlightPitch(index) {
-        const legendItem = this.rootEl.querySelector(`.legend-item[data-pitch-index="${index}"]`)
-        if (legendItem) {
-          legendItem.classList.add('highlighted')
-        }
-
-        const pitchEl = this.rootEl.querySelector(`.overlay-pitch[data-pitch-index="${index}"]`)
-        if (pitchEl) {
-          pitchEl.classList.add('highlighted')
-        }
-      }
-
-      removeHighlight(index) {
-        const legendItem = this.rootEl.querySelector(`.legend-item[data-pitch-index="${index}"]`)
-        if (legendItem) {
-          legendItem.classList.remove('highlighted')
-        }
-
-        const pitchEl = this.rootEl.querySelector(`.overlay-pitch[data-pitch-index="${index}"]`)
-        if (pitchEl) {
-          pitchEl.classList.remove('highlighted')
-        }
-      }
-
-      addHoverEffects(element, pitch, index) {
-        const color = this.colors[index % this.colors.length]
-
-        element.addEventListener('mouseenter', (e) => {
-          element.classList.add('pitch-hover')
-          element.style.boxShadow = `0 0 30px ${color}60`
-          this.highlightPitch(index)
-          this.showTooltip(e, pitch, color)
-        })
-
-        element.addEventListener('mousemove', (e) => {
-          this.updateTooltipPosition(e)
-        })
-
-        element.addEventListener('mouseleave', () => {
-          element.classList.remove('pitch-hover')
-          element.style.boxShadow = ''
-          this.removeHighlight(index)
-          this.hideTooltip()
-        })
-      }
-
-      showTooltip(event, pitch, color) {
-        const tooltip = this.rootEl.querySelector('#tooltip')
-        if (!tooltip) return
-
-        const area = (pitch.length * pitch.width).toFixed(0)
-
-        tooltip.querySelector('.tooltip-title').textContent = pitch.name
-        tooltip.querySelector('.tooltip-title').style.color = color
-        tooltip.querySelector('.tooltip-dimensions').textContent = `${pitch.length} × ${pitch.width} meters`
-        tooltip.querySelector('.tooltip-area').textContent = `Area: ${area} m²`
-
-        tooltip.classList.add('visible')
-        this.updateTooltipPosition(event)
-      }
-
-      updateTooltipPosition(event) {
-        const tooltip = this.rootEl.querySelector('#tooltip')
-        if (!tooltip) return
-
-        const rect = tooltip.getBoundingClientRect()
-        let x = event.clientX + 15
-        let y = event.clientY - 15
-
-        if (x + rect.width > window.innerWidth) {
-          x = event.clientX - rect.width - 15
-        }
-        if (y < 0) {
-          y = event.clientY + 15
-        }
-
-        tooltip.style.left = `${x}px`
-        tooltip.style.top = `${y}px`
-      }
-
-      hideTooltip() {
-        const tooltip = this.rootEl.querySelector('#tooltip')
-        if (!tooltip) return
-        tooltip.classList.remove('visible')
-      }
-    }
-
-    const SUGGESTED_PITCHES = [
-      { name: 'FIFA World Cup Standard', length: 105, width: 68 },
-      { name: 'Wembley Stadium', length: 105, width: 68 },
-      { name: 'Camp Nou', length: 105, width: 68 },
-      { name: 'Old Trafford', length: 105, width: 68 },
-      { name: 'Anfield', length: 101, width: 68 },
-      { name: 'Emirates Stadium', length: 105, width: 68 },
-      { name: 'Stamford Bridge', length: 103, width: 67 },
-      { name: 'Tottenham Hotspur Stadium', length: 105, width: 68 },
-      { name: 'Etihad Stadium', length: 105, width: 68 },
-      { name: 'Allianz Arena', length: 105, width: 68 },
-      { name: 'Santiago Bernabeu', length: 105, width: 68 },
-      { name: 'San Siro', length: 105, width: 68 },
-      { name: 'Juventus Stadium', length: 105, width: 68 },
-      { name: 'Parc des Princes', length: 105, width: 68 },
-      { name: 'Borussia-Park', length: 105, width: 68 },
-      { name: 'Goodison Park', length: 100.48, width: 68 },
-      { name: 'Craven Cottage', length: 100, width: 65 },
-      { name: 'Bramall Lane', length: 102, width: 66 },
-      { name: 'Villa Park', length: 105, width: 68 },
-      { name: "St. James' Park", length: 105, width: 68 }
-    ]
-
-    const app = new FieldMasterApp(rootRef.current)
-
-    return () => {
-      app.destroy()
-      document.body.style.margin = previousBodyMargin
-      document.body.classList.remove('pitchviz-body')
-      if (rootEl) {
-        rootEl.classList.remove('pitchviz-root')
-      }
-    }
+    const el = svgRef.current
+    if (!el) return undefined
+    const ro = new ResizeObserver(([entry]) => setPxWidth(entry.contentRect.width || 800))
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [])
 
+  const maxL = Math.max(...pitches.map(p => p.length))
+  const maxW = Math.max(...pitches.map(p => p.width))
+  const span = Math.max(maxL, maxW * 1.5)
+  const pad = span * 0.075
+  // Labels scale with the drawing, but never render smaller than ~11px
+  const metresPerPx = (maxL + pad * 2) / pxWidth
+  const fs = Math.max(span * 0.022, 11 * metresPerPx)
+  const hatch = span / 75
+
+  const pos = p => anchor === 'corner'
+    ? { x: 0, y: maxW - p.width }
+    : { x: (maxL - p.length) / 2, y: (maxW - p.width) / 2 }
+
+  // Larger pitches first, so smaller ones sit on top and stay hoverable
+  const ordered = [...pitches].sort((a, b) => area(b) - area(a))
+  const primary = active ?? ordered[0]
+  const diffOther = showDiff && active && refPitch && active.key !== refPitch.key ? refPitch : null
+
+  const box = (p, extra = {}) => {
+    const { x, y } = pos(p)
+    return { width: p.length, height: p.width, rx: CORNER_RADIUS[p.sport] ?? 0, style: { transform: `translate(${x}px, ${y}px)` }, className: styles.move, ...extra }
+  }
+
+  const label = (p) => `${p.name}, ${fmt(p.length)} by ${fmt(p.width)} metres`
+
   return (
-    <div className="pitchviz-page" ref={rootRef} data-theme="dark">
-      <div className="app-container">
-        <header className="app-header">
-          <div className="logo-section">
-            <div className="logo-icon">⚽</div>
-            <h1 className="app-title">PitchViz</h1>
-            <span className="subtitle">
-              If you ever wondered what the difference in size between football pitches actually looks like, you are in the right place!
-            </span>
-          </div>
-          <div className="controls-section">
-            <div className="theme-toggle">
-                <button className="theme-btn" id="themeToggle">
-                    <span className="icon dark-icon">🌙</span>
-                    <span className="icon light-icon">☀️</span>
-                    <span className="theme-text"></span>
-                </button>
-            </div>
-            <a
-              className="github-btn"
-              href="https://github.com/hirbod03/pitchViz"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="View PitchViz on GitHub"
-            >
-              <svg className="github-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.026 2.747-1.026.546 1.378.202 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.018 10.018 0 0 0 22 12.017C22 6.484 17.523 2 12 2Z" />
-              </svg>
-              View on GitHub
-            </a>
-          </div>
-        </header>
+    <svg
+      ref={svgRef}
+      className={styles.svg}
+      viewBox={`${-pad} ${-pad} ${maxL + pad * 2} ${maxW + pad * 2}`}
+      role="img"
+      aria-label={`Overlay of ${pitches.length} pitches to scale: ${pitches.map(label).join('; ')}`}
+      onClick={() => onPin(null)}
+    >
+      <defs>
+        <pattern id="pv-mow" patternUnits="userSpaceOnUse" width={maxL / 10} height={1}>
+          <rect width={maxL / 20} height={1} className={styles.mow} />
+        </pattern>
+        {PALETTE.map(c => (
+          <pattern key={c} id={`pv-hatch-${c.slice(1)}`} patternUnits="userSpaceOnUse" width={hatch} height={hatch} patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={hatch} stroke={c} strokeWidth={hatch * 0.45} />
+          </pattern>
+        ))}
+        {diffOther && (
+          <>
+            <mask id="pv-a-not-b" maskUnits="userSpaceOnUse" x={-pad} y={-pad} width={maxL + pad * 2} height={maxW + pad * 2}>
+              <rect {...box(active)} fill="white" />
+              <rect {...box(diffOther)} fill="black" />
+            </mask>
+            <mask id="pv-b-not-a" maskUnits="userSpaceOnUse" x={-pad} y={-pad} width={maxL + pad * 2} height={maxW + pad * 2}>
+              <rect {...box(diffOther)} fill="white" />
+              <rect {...box(active)} fill="black" />
+            </mask>
+          </>
+        )}
+      </defs>
 
-        <section className="input-panel">
-          <div className="input-section">
-            <h2 className="panel-title">Add Pitch for Comparison</h2>
-            <form className="pitch-form" id="pitchForm">
-              <div className="input-group">
-                <input type="text" id="pitchName" placeholder="Pitch name (e.g., Wembley Stadium)" required />
-                <input type="number" id="pitchLength" placeholder="Length (m)" min="90" max="120" step="0.1" required />
-                <input type="number" id="pitchWidth" placeholder="Width (m)" min="45" max="90" step="0.1" required />
-                <button type="submit" className="add-btn">
-                  <span className="icon">+</span>
-                  Add Pitch
-                </button>
-              </div>
-            </form>
-            <div className="suggestions-section">
-              <h3 className="suggestions-title">Quick Add Famous Pitches</h3>
-              <div className="suggestions-grid" id="suggestionsGrid"></div>
-            </div>
-          </div>
-          <div className="selected-pitches">
-            <h3 className="selected-title">Selected Pitches (<span id="selectedCount">0</span>)</h3>
-            <div className="selected-list" id="selectedList"></div>
-          </div>
-        </section>
+      {ordered.map(p => {
+        const state = !active ? 'normal' : p.key === active.key ? 'focus' : diffOther && p.key === diffOther.key ? 'ref' : 'ghost'
+        const { x, y } = pos(p)
+        return (
+          <g
+            key={p.key}
+            className={`${styles.pitch} ${styles.move} ${styles[state]}`}
+            style={{ transform: `translate(${x}px, ${y}px)`, color: p.color }}
+            onPointerEnter={() => onHover(p.key)}
+            onPointerLeave={() => onHover(null)}
+            onClick={e => { e.stopPropagation(); onPin(p.key) }}
+          >
+            <rect className={styles.turf} width={p.length} height={p.width} rx={CORNER_RADIUS[p.sport] ?? 0} />
+            {state === 'focus' && <rect width={p.length} height={p.width} rx={CORNER_RADIUS[p.sport] ?? 0} fill="url(#pv-mow)" />}
+            <g className={styles.markings}><Markings pitch={p} /></g>
+            <rect className={styles.outline} width={p.length} height={p.width} rx={CORNER_RADIUS[p.sport] ?? 0} />
+          </g>
+        )
+      })}
 
-        <main className="viz-container">
-          <div className="viz-header">
-            <h2 className="viz-title" id="vizTitle">Add pitches to begin</h2>
-            <div className="viz-controls">
-              <div className="scale-info" id="scaleInfo"></div>
-              <div className="anchor-toggle" id="anchorToggle">
-                <label className="anchor-label">
-                  <input type="radio" name="anchor" value="center" defaultChecked />
-                  <span className="radio-custom"></span>
-                  Center Anchor
-                </label>
-                <label className="anchor-label">
-                  <input type="radio" name="anchor" value="corner" />
-                  <span className="radio-custom"></span>
-                  Corner Anchor
-                </label>
-              </div>
-            </div>
-          </div>
+      {/* Where the focused pitch and the reference differ */}
+      {diffOther && (
+        <g className={styles.diff} pointerEvents="none">
+          <rect {...box(active)} fill={`url(#pv-hatch-${active.color.slice(1)})`} mask="url(#pv-a-not-b)" />
+          <rect {...box(diffOther)} fill={`url(#pv-hatch-${diffOther.color.slice(1)})`} mask="url(#pv-b-not-a)" />
+        </g>
+      )}
 
-          <div className="main-view">
-            <div className="comparison-container">
-              <div className="pitch-overlay-area" id="pitchOverlayArea">
-                <div className="empty-state" id="emptyState">
-                  <div className="empty-icon">⚽</div>
-                  <h3>Ready?</h3>
-                  <p>Add your first pitch to begin comparison</p>
-                </div>
-              </div>
-              <div className="legend-panel" id="legendPanel">
-                <div className="legend-header">
-                  <h3 className="legend-title">Pitches Shown</h3>
-                </div>
-                <div className="legend-content" id="legendContent"></div>
-              </div>
-            </div>
-          </div>
-        </main>
+      {/* Dimension lines for the focused (or largest) pitch */}
+      {showDims && primary && (() => {
+        const { x, y } = pos(primary)
+        const off = pad * 0.42
+        const tick = fs * 0.5
+        return (
+          <g className={styles.dims} style={{ color: primary.color }} pointerEvents="none">
+            <g className={styles.move} style={{ transform: `translate(${x}px, ${y - off}px)` }}>
+              <line x1={0} y1={0} x2={primary.length} y2={0} />
+              <line x1={0} y1={-tick} x2={0} y2={tick} />
+              <line x1={primary.length} y1={-tick} x2={primary.length} y2={tick} />
+              <text x={primary.length / 2} y={-fs * 0.55} fontSize={fs} textAnchor="middle">{fmt(primary.length, 2)} m</text>
+            </g>
+            <g className={styles.move} style={{ transform: `translate(${x - off}px, ${y}px)` }}>
+              <line x1={0} y1={0} x2={0} y2={primary.width} />
+              <line x1={-tick} y1={0} x2={tick} y2={0} />
+              <line x1={-tick} y1={primary.width} x2={tick} y2={primary.width} />
+              <text x={-fs * 0.55} y={primary.width / 2} fontSize={fs} textAnchor="middle" transform={`rotate(-90 ${-fs * 0.55} ${primary.width / 2})`}>{fmt(primary.width, 2)} m</text>
+            </g>
+          </g>
+        )
+      })()}
 
-        <div className="tooltip" id="tooltip">
-          <div className="tooltip-content">
-            <div className="tooltip-title"></div>
-            <div className="tooltip-dimensions"></div>
-            <div className="tooltip-area"></div>
-          </div>
-        </div>
-      </div>
+      {/* Name tag on the focused pitch */}
+      {active && (() => {
+        const { x, y } = pos(active)
+        return (
+          <g className={styles.move} style={{ transform: `translate(${x}px, ${y}px)` }} pointerEvents="none">
+            <text className={styles.tag} x={fs * 0.6} y={fs * 1.45} fontSize={fs * 0.95} style={{ fill: active.color }}>{active.name}</text>
+          </g>
+        )
+      })()}
+    </svg>
+  )
+}
+
+/* ---------- side-by-side view: same scale, one card each ---------- */
+
+function SideBySide({ pitches, active, onHover, onPin }) {
+  const maxL = Math.max(...pitches.map(p => p.length))
+  const maxW = Math.max(...pitches.map(p => p.width))
+  const pad = Math.max(maxL, maxW) * 0.04
+  return (
+    <div className={styles.multiples}>
+      {pitches.map(p => (
+        <button
+          type="button"
+          key={p.key}
+          className={`${styles.multiple} ${active?.key === p.key ? styles.multipleActive : ''}`}
+          style={{ '--pitch': p.color }}
+          onPointerEnter={() => onHover(p.key)}
+          onPointerLeave={() => onHover(null)}
+          onClick={() => onPin(p.key)}
+        >
+          <svg viewBox={`${-pad} ${-pad} ${maxL + pad * 2} ${maxW + pad * 2}`} className={styles.svg} aria-hidden="true">
+            <g className={`${styles.pitch} ${styles.focus}`} transform={`translate(${(maxL - p.length) / 2} ${(maxW - p.width) / 2})`} style={{ color: p.color }}>
+              <rect className={styles.turf} width={p.length} height={p.width} rx={CORNER_RADIUS[p.sport] ?? 0} />
+              <g className={styles.markings}><Markings pitch={p} /></g>
+              <rect className={styles.outline} width={p.length} height={p.width} rx={CORNER_RADIUS[p.sport] ?? 0} />
+            </g>
+          </svg>
+          <span className={styles.multipleName}>{p.name}</span>
+          <span className={styles.multipleDims}>{fmt(p.length, 2)} × {fmt(p.width, 2)} m · {fmt(area(p), 0)} m²</span>
+        </button>
+      ))}
     </div>
   )
 }
 
-export default PitchViz
+/* ---------- page ---------- */
+
+function initialState(params) {
+  const tokens = params.get('p')?.split(',').filter(Boolean)
+  const list = (tokens?.length ? tokens : DEFAULT_IDS).map(decodeEntry).filter(Boolean)
+  const pitches = withColors(list).map(p => ({ ...p, key: p.id }))
+  const ref = params.get('ref')
+  return {
+    pitches,
+    refKey: pitches.some(p => p.key === ref) ? ref : pitches[0]?.key ?? null,
+    view: params.get('view') === 'side' ? 'side' : 'overlay',
+    anchor: params.get('anchor') === 'corner' ? 'corner' : 'center',
+  }
+}
+
+export default function PitchViz() {
+  const { theme, toggleTheme } = useTheme()
+  const [params, setParams] = useSearchParams()
+  const [init] = useState(() => initialState(params))
+
+  const [pitches, setPitches] = useState(init.pitches)
+  const [refKey, setRefKey] = useState(init.refKey)
+  const [hidden, setHidden] = useState(() => new Set())
+  const [view, setView] = useState(init.view)
+  const [anchor, setAnchor] = useState(init.anchor)
+  const [showDims, setShowDims] = useState(true)
+  const [showDiff, setShowDiff] = useState(true)
+  const [hoverKey, setHoverKey] = useState(null)
+  const [pinKey, setPinKey] = useState(null)
+  const [query, setQuery] = useState('')
+  const [form, setForm] = useState({ name: '', length: '', width: '' })
+  const [formError, setFormError] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => { document.title = 'PitchViz | Compare pitch sizes to scale' }, [])
+
+  // Keep the URL in step so any comparison can be shared
+  useEffect(() => {
+    const next = new URLSearchParams()
+    if (pitches.length) next.set('p', pitches.map(p => p.key).join(','))
+    if (refKey && refKey !== pitches[0]?.key) next.set('ref', refKey)
+    if (view === 'side') next.set('view', 'side')
+    if (anchor === 'corner') next.set('anchor', 'corner')
+    setParams(next, { replace: true })
+  }, [pitches, refKey, view, anchor, setParams])
+
+  const visible = pitches.filter(p => !hidden.has(p.key))
+  const refPitch = visible.find(p => p.key === refKey) ?? visible[0] ?? null
+  const activeKey = pinKey ?? hoverKey
+  const active = visible.find(p => p.key === activeKey) ?? null
+
+  /* ----- mutations ----- */
+
+  const addPitch = useCallback(p => {
+    setPitches(prev => {
+      if (prev.length >= MAX_PITCHES || prev.some(x => x.key === p.id)) return prev
+      return [...prev, { ...p, key: p.id, color: nextColor(prev) }]
+    })
+    setRefKey(r => r ?? p.id)
+  }, [])
+
+  const removePitch = key => {
+    const next = pitches.filter(p => p.key !== key)
+    setPitches(next)
+    if (refKey === key) setRefKey(next[0]?.key ?? null)
+    setHidden(prev => { const s = new Set(prev); s.delete(key); return s })
+    setPinKey(k => (k === key ? null : k))
+    setHoverKey(k => (k === key ? null : k))
+  }
+
+  const togglePreset = p => (pitches.some(x => x.key === p.id) ? removePitch(p.id) : addPitch(p))
+
+  const toggleHidden = key => setHidden(prev => {
+    const s = new Set(prev)
+    s.has(key) ? s.delete(key) : s.add(key)
+    return s
+  })
+
+  const loadScenario = ids => {
+    const next = withColors(ids.map(id => ({ ...PRESETS[id], key: id })))
+    setPitches(next)
+    setRefKey(next[0]?.key ?? null)
+    setHidden(new Set())
+    setPinKey(null)
+  }
+
+  const pin = key => setPinKey(k => (key && k !== key ? key : null))
+
+  const submitCustom = e => {
+    e.preventDefault()
+    const name = form.name.trim().replace(/[,:]/g, ' ')
+    const length = Number(form.length)
+    const width = Number(form.width)
+    if (!name) return setFormError('Give it a name.')
+    if (!(length >= 5 && length <= 200) || !(width >= 5 && width <= 150)) return setFormError('Use a length of 5–200 m and a width of 5–150 m.')
+    if (width > length) return setFormError('Width is the shorter side. Try swapping them.')
+    if (pitches.length >= MAX_PITCHES) return setFormError(`That's the maximum of ${MAX_PITCHES} pitches. Remove one first.`)
+    const id = `c:${name}:${length}x${width}`
+    if (pitches.some(p => p.key === id)) return setFormError('That pitch is already on the board.')
+    addPitch({ id, name, length, width, sport: 'football', custom: true })
+    setForm({ name: '', length: '', width: '' })
+    setFormError('')
+  }
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch { /* clipboard blocked */ }
+  }
+
+  /* ----- derived stats ----- */
+
+  const insight = useMemo(() => {
+    if (visible.length < 2) return null
+    const byArea = [...visible].sort((a, b) => area(b) - area(a))
+    const big = byArea[0]
+    const small = byArea[byArea.length - 1]
+    const diff = area(big) - area(small)
+    if (diff === 0) return { text: `All ${visible.length} pitches are exactly the same size, ${fmt(big.length, 2)} × ${fmt(big.width, 2)} m. Try the side-by-side view.` }
+    return {
+      big, small,
+      pct: (diff / area(small)) * 100,
+      extra: friendlyArea(diff),
+      ratio: area(big) / area(small),
+    }
+
+  }, [visible])
+
+  const library = LIBRARY.map(g => ({
+    ...g,
+    items: g.items.filter(p => p.name.toLowerCase().includes(query.trim().toLowerCase())),
+  })).filter(g => g.items.length)
+
+  const full = pitches.length >= MAX_PITCHES
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.topbar}>
+        <Link to="/" className={styles.back}><Icon d={ICONS.back} /> hirbod.site</Link>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          onClick={toggleTheme}
+          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+        >
+          <Icon d={theme === 'light' ? ICONS.moon : ICONS.sun} size={18} />
+        </button>
+      </header>
+
+      <section className={styles.intro}>
+        <span className={styles.eyebrow}>Pitch size comparison · to scale</span>
+        <h1 className={styles.title}>PitchViz</h1>
+        <p className={styles.lede}>
+          If you ever wondered what the difference in size between football pitches actually looks like, you are in the right place!
+        </p>
+        <div className={styles.scenarios} role="group" aria-label="Example comparisons">
+          {SCENARIOS.map(s => (
+            <button key={s.label} type="button" className={styles.scenario} onClick={() => loadScenario(s.ids)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className={styles.layout}>
+        <main className={styles.main}>
+          <div className={styles.toolbar}>
+            <div className={styles.segmented} role="group" aria-label="View">
+              <button type="button" aria-pressed={view === 'overlay'} onClick={() => setView('overlay')}>Overlay</button>
+              <button type="button" aria-pressed={view === 'side'} onClick={() => setView('side')}>Side by side</button>
+            </div>
+            {view === 'overlay' && (
+              <>
+                <div className={styles.segmented} role="group" aria-label="Line pitches up by">
+                  <button type="button" aria-pressed={anchor === 'center'} onClick={() => setAnchor('center')}>Centre</button>
+                  <button type="button" aria-pressed={anchor === 'corner'} onClick={() => setAnchor('corner')}>Corner</button>
+                </div>
+                <label className={styles.switch}>
+                  <input type="checkbox" checked={showDims} onChange={e => setShowDims(e.target.checked)} />
+                  <span />Measurements
+                </label>
+                <label className={styles.switch}>
+                  <input type="checkbox" checked={showDiff} onChange={e => setShowDiff(e.target.checked)} />
+                  <span />Differences
+                </label>
+              </>
+            )}
+            <button type="button" className={styles.linkBtn} onClick={copyLink}>
+              <Icon d={copied ? ICONS.check : ICONS.link} size={15} />
+              {copied ? 'Copied' : 'Copy link'}
+            </button>
+          </div>
+
+          <div className={styles.stage}>
+            {visible.length === 0 ? (
+              <div className={styles.empty}>
+                <p>Nothing on the board yet.</p>
+                <p className={styles.muted}>Pick a pitch from the list, or try one of the comparisons above.</p>
+              </div>
+            ) : view === 'overlay' ? (
+              <>
+                <Stage
+                  pitches={visible}
+                  refPitch={refPitch}
+                  active={active}
+                  anchor={anchor}
+                  showDims={showDims}
+                  showDiff={showDiff}
+                  onHover={setHoverKey}
+                  onPin={pin}
+                />
+                <p className={styles.hint}>
+                  {active
+                    ? (pinKey ? 'Pinned. Click the background to release.' : 'Click to pin this pitch.')
+                    : 'Hover or tap a pitch to focus it'}
+                </p>
+              </>
+            ) : (
+              <SideBySide pitches={visible} active={active} onHover={setHoverKey} onPin={pin} />
+            )}
+          </div>
+
+          {insight && (
+            <p className={styles.insight} aria-live="polite">
+              {insight.text ?? (
+                <>
+                  <b style={{ color: insight.big.color }}>{insight.big.name}</b>{' '}
+                  {insight.ratio >= 2
+                    ? <>has <b>{fmt(insight.ratio)}× the area</b> of</>
+                    : <>is <b>{fmt(insight.pct)}% bigger</b> than</>}{' '}
+                  <b style={{ color: insight.small.color }}>{insight.small.name}</b>:{' '}
+                  {insight.extra} of extra space.
+                </>
+              )}
+            </p>
+          )}
+
+          {visible.length > 0 && (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Pitch</th>
+                    <th scope="col">Size</th>
+                    <th scope="col">Area</th>
+                    <th scope="col">vs {refPitch?.name ?? 'reference'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...visible].sort((a, b) => area(b) - area(a)).map(p => {
+                    const isRef = p.key === refPitch?.key
+                    const dA = area(p) - area(refPitch)
+                    return (
+                      <tr
+                        key={p.key}
+                        className={`${styles.clickable} ${active?.key === p.key ? styles.rowActive : ''}`}
+                        onClick={() => pin(p.key)}
+                        onPointerEnter={() => setHoverKey(p.key)}
+                        onPointerLeave={() => setHoverKey(null)}
+                      >
+                        <th scope="row">
+                          <span className={styles.swatch} style={{ background: p.color }} />
+                          {p.name}
+                        </th>
+                        <td>{fmt(p.length, 2)} × {fmt(p.width, 2)} m</td>
+                        <td>{fmt(area(p), 0)} m²</td>
+                        <td className={styles.delta}>
+                          {isRef ? <span className={styles.refBadge}>Reference</span>
+                            : sameSize(p, refPitch) ? <span className={styles.muted}>Same size</span>
+                            : (
+                              <>
+                                <span className={dA >= 0 ? styles.up : styles.down}>{fmtSigned((dA / area(refPitch)) * 100, '%')}</span>
+                                <span className={styles.muted}>
+                                  {' '}{fmtSigned(p.length - refPitch.length, ' m', 2)} long, {fmtSigned(p.width - refPitch.width, ' m', 2)} wide
+                                </span>
+                              </>
+                            )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </main>
+
+        <aside className={styles.side}>
+          <div className={styles.panel}>
+            <div className={styles.panelHead}>
+              <h2>On the board</h2>
+              <span className={styles.count}>{pitches.length}/{MAX_PITCHES}</span>
+            </div>
+            {pitches.length === 0 && <p className={styles.muted}>Nothing selected.</p>}
+            <ul className={styles.selected}>
+              {pitches.map(p => {
+                const isHidden = hidden.has(p.key)
+                const isRef = p.key === refPitch?.key
+                return (
+                  <li
+                    key={p.key}
+                    className={`${styles.clickable} ${active?.key === p.key ? styles.rowActive : ''} ${isHidden ? styles.isHidden : ''}`}
+                    onClick={e => { if (!e.target.closest('button')) pin(p.key) }}
+                    onPointerEnter={() => setHoverKey(p.key)}
+                    onPointerLeave={() => setHoverKey(null)}
+                  >
+                    <span className={styles.swatch} style={{ background: p.color }} />
+                    <span className={styles.selName}>
+                      {p.name}
+                      <small>{fmt(p.length, 2)} × {fmt(p.width, 2)} m</small>
+                    </span>
+                    <button type="button" className={`${styles.mini} ${isRef ? styles.miniOn : ''}`} onClick={() => setRefKey(p.key)} aria-label={`Compare everything against ${p.name}`} aria-pressed={isRef} title="Set as reference">
+                      <Icon d={ICONS.star} size={14} fill={isRef ? 'currentColor' : 'none'} />
+                    </button>
+                    <button type="button" className={styles.mini} onClick={() => toggleHidden(p.key)} aria-label={isHidden ? `Show ${p.name}` : `Hide ${p.name}`} title={isHidden ? 'Show' : 'Hide'}>
+                      <Icon d={isHidden ? ICONS.eyeOff : ICONS.eye} size={14} />
+                    </button>
+                    <button type="button" className={styles.mini} onClick={() => removePitch(p.key)} aria-label={`Remove ${p.name}`} title="Remove">
+                      <Icon d={ICONS.x} size={14} />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          <div className={styles.panel}>
+            <div className={styles.panelHead}>
+              <h2>Add pitches</h2>
+            </div>
+            <input
+              type="search"
+              className={styles.search}
+              placeholder="Search stadiums, sports…"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              aria-label="Search pitches"
+            />
+            {library.map(group => (
+              <div key={group.label} className={styles.group}>
+                <h3>{group.label}</h3>
+                <div className={styles.chips}>
+                  {group.items.map(p => {
+                    const on = pitches.find(x => x.key === p.id)
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`${styles.chip} ${on ? styles.chipOn : ''}`}
+                        style={on ? { '--pitch': on.color } : undefined}
+                        onClick={() => togglePreset(p)}
+                        disabled={!on && full}
+                        aria-pressed={Boolean(on)}
+                        title={`${fmt(p.length, 2)} × ${fmt(p.width, 2)} m${p.note ? ` · ${p.note}` : ''}`}
+                      >
+                        {on && <span className={styles.chipDot} />}
+                        {p.name}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+            {library.length === 0 && <p className={styles.muted}>No matches. Add it as a custom pitch below.</p>}
+          </div>
+
+          <form className={styles.panel} onSubmit={submitCustom} noValidate>
+            <div className={styles.panelHead}>
+              <h2>Custom pitch</h2>
+            </div>
+            <label className={styles.field}>
+              <span>Name</span>
+              <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="My local park" maxLength={40} />
+            </label>
+            <div className={styles.fieldRow}>
+              <label className={styles.field}>
+                <span>Length (m)</span>
+                <input type="number" inputMode="decimal" step="0.1" value={form.length} onChange={e => setForm(f => ({ ...f, length: e.target.value }))} placeholder="100" />
+              </label>
+              <label className={styles.field}>
+                <span>Width (m)</span>
+                <input type="number" inputMode="decimal" step="0.1" value={form.width} onChange={e => setForm(f => ({ ...f, width: e.target.value }))} placeholder="64" />
+              </label>
+            </div>
+            {formError && <p className={styles.error} role="alert">{formError}</p>}
+            <button type="submit" className={`btn btnPrimary ${styles.addBtn}`} disabled={full}>
+              <Icon d={ICONS.plus} size={16} /> Add pitch
+            </button>
+          </form>
+        </aside>
+      </div>
+
+      <footer className={styles.footer}>
+        Stadium sizes are as commonly reported; clubs can change them within the Laws of the Game. Limits from IFAB Law 1.
+      </footer>
+    </div>
+  )
+}

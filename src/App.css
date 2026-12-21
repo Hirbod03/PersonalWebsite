@@ -76,8 +76,7 @@ h1, h2, h3, p {
     margin: 0;
 }
 
-/* Scoped away from the separate /pitchviz page, which has its own type */
-:is(h1, h2, h3):not(.pitchviz-page *) {
+h1, h2, h3 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
     line-height: 1.1;

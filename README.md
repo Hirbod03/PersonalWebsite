@@ -12,7 +12,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: a form that posts to Formspree.
 - **Light and dark themes**, saved per browser.
-- **[/pitchviz](https://hirbod.site/pitchviz)**: a separate tool for comparing football pitch sizes.
+- **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link.
 
 ## Built with
 
