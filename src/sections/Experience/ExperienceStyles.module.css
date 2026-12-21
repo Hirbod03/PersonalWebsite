@@ -1,153 +1,99 @@
-/* Container for the entire experience section */
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 20px;
-    margin-bottom: 60px;
+.list {
+  display: grid;
+  gap: 16px;
 }
 
-/* Section title styling */
-.sectionTitle {
-    font-family: 'Rubik', sans-serif;
-    font-size: 32px;
-    text-transform: uppercase;
-    color: var(--text-color);
-    margin-bottom: 30px;
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, transform 0.2s;
 }
 
-/* List of experience cards */
-.experienceList {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 30px;
-    width: 100%;
-    max-width: 500px;
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
-/* Individual experience card styling */
-.experienceCard {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-    padding: 20px;
-    background-color: var(--experience-card-bg);
-    border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    width: 100%;
-    max-width: 325px;
-    box-sizing: border-box;
-    /* Content starts at the top so cards line up when stretched to equal height */
-    justify-content: flex-start;
-    transition: transform 0.3s ease-in-out;
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-/* Hover effect for experience cards */
-.experienceCard:hover {
-    transform: scale(1.02);
+.dates {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
 }
 
-/* Heading (h3) styling inside cards: smaller on phones so titles wrap less */
-.experienceCard h3 {
-    font-family: 'Roboto Mono', monospace;
-    font-size: 20px;
-    margin: 0;
-    font-weight: bold;
-    color: var(--text-color);
+.badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
 }
 
-/* Paragraph styling inside cards */
-p {
-    font-family: 'Roboto Mono', monospace;
-    font-size: 16px;
-    font-weight: 300;
-    color: var(--text-color);
-    margin: 0;
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-top: 4px;
 }
 
-/* Employment details text styling */
-.employmentDetails {
-    font-family: 'Roboto Mono', monospace;
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--text-color);
-    margin-top: 5px;
-    /* Keep "Full-time" etc. on one line */
-    white-space: nowrap;
+.company {
+  width: fit-content;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s, border-color 0.2s;
 }
 
-/* Responsibilities list styling */
+.company:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .responsibilities {
-    text-align: left;
-    margin-top: 10px;
-    padding-left: 20px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
 }
 
-/* List item styling inside responsibilities */
 .responsibilities li {
-    font-family: 'Roboto Mono', monospace;
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--text-color);
+  position: relative;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
-/* Link styling */
-a {
-    text-decoration: none;
-    color: var(--link-color);
+.responsibilities li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
 }
 
-/* Link hover effect */
-a:hover {
-    color: var(--link-hover-color);
-}
-
-/* Company link styling */
-.companyLink {
-    color: var(--link-color);
-    font-weight: bold;
-    color: #007bff;
-}
-
-/* Responsive styles for screens >= 800px */
 @media (width >= 800px) {
-    /* Arrange experience cards in a row and adjust layout */
-    .experienceCard h3 {
-        font-size: 20px;
-        white-space: nowrap;
-    }
-    .experienceList {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        /* Every card in a row gets the same height */
-        align-items: stretch;
-        max-width: 1400px;
-    }
-    /* Company link color and weight */
-    .companyLink {
-        color: var(--link-color);
-        font-weight: bold;
-    }
-    /* Company link hover color */
-    .companyLink:hover {
-        color: #007bff;
-    }
-}
-
-/* Responsive styles for screens >= 1400px */
-@media (width >= 1400px) {
-    /* Reduce card padding */
-    .experienceCard {
-        padding: 10px;
-    }
-    /* Reduce gap between cards */
-    .experienceList {
-        gap: 20px;
-    }
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .card {
+    padding: 28px;
+  }
 }
