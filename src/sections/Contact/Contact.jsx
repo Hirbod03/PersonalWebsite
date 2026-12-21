@@ -1,54 +1,38 @@
 import styles from './ContactStyles.module.css';
 
-// Contact section component
 function Contact() {
   return (
-    // Section for the contact form, styled with CSS module
-    <section id="contact" className={styles.container}>
-      {/* Section title */}
-      <h1 className="sectionTitle">Contact</h1>
-      {/* Contact form using Formspree for submissions */}
-      <form action="https://formspree.io/f/xnnajjde" method="POST">
-        {/* Name input field */}
-        <div className="formGroup">
-          <label htmlFor="name" hidden>
-            Name
-          </label>
-          <input
-            type="text"
-            name="name"
-            id="name"
-            placeholder="Name"
-            required
-          />
+    <section id="contact" className="section" aria-label="Contact section">
+      <div className="page">
+        <div className="sectionHead">
+          <span className="sectionIndex">03</span>
+          <h1 className="sectionTitle">Contact</h1>
+          <span className="sectionRule" aria-hidden="true" />
         </div>
-        {/* Email input field */}
-        <div className="formGroup">
-            <label htmlFor="email" hidden>
-              Email
+        {/* Contact form using Formspree for submissions */}
+        <form className={styles.form} action="https://formspree.io/f/xnnajjde" method="POST">
+          <div className={styles.row}>
+            <label className={styles.field}>
+              <span>Name</span>
+              <input type="text" name="name" id="name" placeholder="Name" autoComplete="name" required />
             </label>
-            <input
-              type="email"
-              name="email"
-              id="email"
-              placeholder="Email"
-              required
-            />
-        </div>
-        {/* Message textarea field */}
-        <div className="formGroup">
-          <label htmlFor="message" hidden>
-            Message
+            <label className={styles.field}>
+              <span>Email</span>
+              <input type="email" name="email" id="email" placeholder="Email" autoComplete="email" required />
+            </label>
+          </div>
+          <label className={styles.field}>
+            <span>Message</span>
+            <textarea name="message" id="message" placeholder="Message" rows={6} required />
           </label>
-          <textarea
-            name="message"
-            id="message"
-            placeholder="Message"
-            required></textarea>
-        </div>
-        {/* Submit button */}
-        <input className="hover btn" type="submit" value="Submit" />
-      </form>
+          <button className={`btn btnPrimary ${styles.submit}`} type="submit">
+            Submit
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </form>
+      </div>
     </section>
   );
 }
