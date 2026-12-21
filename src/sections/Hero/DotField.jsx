@@ -122,6 +122,8 @@ function DotField({ pulse, originRef }) {
       host.removeEventListener('pointermove', onMove);
       host.removeEventListener('pointerleave', onLeave);
       cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      s.ripple = null;
     };
   }, [originRef]);
 

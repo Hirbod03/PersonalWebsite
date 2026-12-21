@@ -36,7 +36,7 @@ function Hero() {
                             alt="Profile image of Hirbod Hosseini"
                             width="800"
                             height="800"
-                            fetchPriority="high"
+                            fetchpriority="high"
                             decoding="async"
                         />
                     </picture>
