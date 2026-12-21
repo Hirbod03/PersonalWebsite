@@ -5,7 +5,7 @@ function Contact() {
     <section id="contact" className="section" aria-label="Contact section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">03</span>
+          <span className="sectionIndex">04</span>
           <h1 className="sectionTitle">Contact</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>

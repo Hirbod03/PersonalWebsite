@@ -12,7 +12,7 @@ function Skills() {
     <section id="skills" className="section" aria-label="Skills section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">02</span>
+          <span className="sectionIndex">03</span>
           <h1 className="sectionTitle">Skills</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>

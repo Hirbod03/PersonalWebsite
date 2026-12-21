@@ -8,6 +8,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 
 - **Hero**: an intro, resume download and social links, plus an interactive test runner. Press the button to run a small "suite" (sometimes with a flaky test) while the dot field behind it reacts to your cursor.
 - **Experience**: roles, dates and what I did in each.
+- **Projects**: a featured project (Pulse, a macOS menu bar app) and a grid of other work from my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: a form that posts to Formspree.
 - **Light and dark themes**, saved per browser.
@@ -37,7 +38,7 @@ Other scripts: `pnpm build` (production build to `dist/`), `pnpm preview` (serve
 src/
   App.jsx, App.css      page layout and design tokens
   common/               theme context
-  sections/             one folder per section (Hero, Experience, Skills, Contact, …)
+  sections/             one folder per section (Hero, Experience, Projects, Skills, Contact, …)
   pages/PitchViz/       the /pitchviz page
-public/                 static files served as-is (favicon, social preview image)
+public/                 static files served as-is (favicon, social preview image, project screenshots)
 ```
