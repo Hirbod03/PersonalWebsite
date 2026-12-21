@@ -55,7 +55,7 @@ function Hero() {
             <div className={styles.info}>
                 {/* Name and title */}
                 <h1>Hirbod<br/>Hosseini</h1>
-                <h2>Quality Engineer &amp; Developer</h2>
+                <h2>professional button presser</h2>
                 {/* Social icons */}
                 <span>
                     <a href="https://www.linkedin.com/in/hirbod03/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">

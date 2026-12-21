@@ -39,7 +39,7 @@ const experiences = [
     title: 'Volunteer Advisor',
     company: 'JA Central Ontario',
     responsibilities: [
-      'Mentor a group of 4 students on entrepreneurship and career readiness',
+      'Mentor a group of ~30 students on entrepreneurship and career readiness',
       'Coach teamwork, problem solving and presenting ideas',
     ],
     typeOfEmployment: 'Volunteer',
