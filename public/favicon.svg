@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- An H whose crossbar is the test runner's check mark -->
-  <rect width="64" height="64" rx="14" fill="#3ddc84"/>
-  <g fill="#0c0d0f">
+  <rect width="64" height="64" rx="14" fill="#0c0d0f"/>
+  <g fill="#3ddc84">
     <rect x="12" y="12" width="9" height="40" rx="2"/>
     <rect x="43" y="12" width="9" height="40" rx="2"/>
   </g>
-  <path d="M17 32l11 7 19-12" fill="none" stroke="#0c0d0f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 32l11 7 19-12" fill="none" stroke="#3ddc84" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
