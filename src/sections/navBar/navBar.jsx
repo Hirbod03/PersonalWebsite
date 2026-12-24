@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 import styles from './navBarStyles.module.css';
 import { useTheme } from '../../common/ThemeContext.jsx';
-
-const links = [
-  { href: '#hero', label: 'Home' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#contact', label: 'Contact' },
-];
+import { enabledSections, isEnabled } from '../../sections.config';
 
 // True only when launched from an iOS home screen icon. display-mode: standalone doesn't match there
 // because the site has no web manifest
@@ -52,13 +45,13 @@ const Navbar = () => {
       {isIOSWebApp && <div key={tintKey} className={styles.statusBarTint} aria-hidden="true" />}
       <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`} aria-label="Main navigation">
         <div className={styles.inner}>
-          <a href="#hero" className={styles.brand} aria-label="Hirbod Hosseini, back to top">
+          <a href={isEnabled('hero') ? '#hero' : '#top'} className={styles.brand} aria-label="Hirbod Hosseini, back to top">
             HH
           </a>
           <ul className={styles.navList}>
-            {links.map(link => (
-              <li key={link.href}>
-                <a href={link.href}>{link.label}</a>
+            {enabledSections.map(section => (
+              <li key={section.id}>
+                <a href={`#${section.id}`}>{section.label}</a>
               </li>
             ))}
           </ul>

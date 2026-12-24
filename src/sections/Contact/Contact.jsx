@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Pigeon from './Pigeon.jsx';
 import styles from './ContactStyles.module.css';
+import { sectionNumber } from '../../sections.config';
 
 const ENDPOINT = 'https://formspree.io/f/xnnajjde';
 const EMPTY = { message: '', name: '', email: '' };
@@ -134,7 +135,7 @@ function Contact() {
     <section id="contact" className="section" aria-label="Contact section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">04</span>
+          <span className="sectionIndex">{sectionNumber('contact')}</span>
           <h1 className="sectionTitle">Send a pigeon</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>

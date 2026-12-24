@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
 import './App.css'
+import { isEnabled } from './sections.config'
 
 // Eager components (above the fold)
 import Navbar from './sections/navBar/navBar'
@@ -22,19 +23,27 @@ function App() {
          <Navbar />
          <main aria-label="Main content">
             {/* Each section component renders its own <section id="..."> */}
-            <Hero />
-            <Suspense fallback={<SectionPlaceholder minHeight="520px" />}>
-               <Experience />
-            </Suspense>
-            <Suspense fallback={<SectionPlaceholder minHeight="900px" />}>
-               <Projects />
-            </Suspense>
-            <Suspense fallback={<SectionPlaceholder minHeight="320px" />}>
-               <Skills />
-            </Suspense>
-            <Suspense fallback={<SectionPlaceholder minHeight="480px" />}>
-               <Contact />
-            </Suspense>
+            {isEnabled('hero') && <Hero />}
+            {isEnabled('experience') && (
+               <Suspense fallback={<SectionPlaceholder minHeight="520px" />}>
+                  <Experience />
+               </Suspense>
+            )}
+            {isEnabled('projects') && (
+               <Suspense fallback={<SectionPlaceholder minHeight="900px" />}>
+                  <Projects />
+               </Suspense>
+            )}
+            {isEnabled('skills') && (
+               <Suspense fallback={<SectionPlaceholder minHeight="320px" />}>
+                  <Skills />
+               </Suspense>
+            )}
+            {isEnabled('contact') && (
+               <Suspense fallback={<SectionPlaceholder minHeight="480px" />}>
+                  <Contact />
+               </Suspense>
+            )}
          </main>
          <Suspense fallback={null}>
             <BackToTopButton />

@@ -1,4 +1,5 @@
 import styles from './ProjectsStyles.module.css';
+import { sectionNumber } from '../../sections.config';
 import { useTheme } from '../../common/ThemeContext.jsx';
 
 const GITHUB = 'https://github.com/Hirbod03';
@@ -57,7 +58,7 @@ function Projects() {
     <section id="projects" className="section" aria-label="Projects section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">02</span>
+          <span className="sectionIndex">{sectionNumber('projects')}</span>
           <h1 className="sectionTitle">Projects</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>

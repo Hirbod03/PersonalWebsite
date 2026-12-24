@@ -1,4 +1,5 @@
 import styles from './SkillsStyles.module.css';
+import { sectionNumber } from '../../sections.config';
 
 // Kept short on purpose: the strongest skills from the resume, three groups
 const skillGroups = [
@@ -12,7 +13,7 @@ function Skills() {
     <section id="skills" className="section" aria-label="Skills section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">03</span>
+          <span className="sectionIndex">{sectionNumber('skills')}</span>
           <h1 className="sectionTitle">Skills</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>

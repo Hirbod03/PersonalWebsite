@@ -32,11 +32,16 @@ pnpm dev        # http://localhost:5173
 
 Other scripts: `pnpm build` (production build to `dist/`), `pnpm preview` (serve that build) and `pnpm lint`.
 
+## Showing and hiding sections
+
+Set `enabled` to `true` or `false` for any section in `src/sections.config.js`. That removes it from the page and the navbar.
+
 ## Project layout
 
 ```
 src/
   App.jsx, App.css      page layout and design tokens
+  sections.config.js    turns each section on or off
   common/               theme context
   sections/             one folder per section (Hero, Experience, Projects, Skills, Contact, …)
   pages/PitchViz/       the /pitchviz page

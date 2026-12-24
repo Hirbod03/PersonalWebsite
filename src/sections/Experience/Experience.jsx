@@ -1,4 +1,5 @@
 import styles from './ExperienceStyles.module.css';
+import { sectionNumber } from '../../sections.config';
 
 // Array of experience objects, each representing a job or internship
 const experiences = [
@@ -53,7 +54,7 @@ const Experience = () => {
     <section id="experience" className="section" aria-label="Experience section">
       <div className="page">
         <div className="sectionHead">
-          <span className="sectionIndex">01</span>
+          <span className="sectionIndex">{sectionNumber('experience')}</span>
           <h1 className="sectionTitle">Experience</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>
