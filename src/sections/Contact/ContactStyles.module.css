@@ -130,6 +130,7 @@
 }
 
 .openers button {
+  min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -152,6 +153,7 @@
 
 .row {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 20px;
 }
 
@@ -216,7 +218,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
 }
 
@@ -293,15 +294,15 @@
   margin: 0;
 }
 
-@media (width >= 560px) {
-  .row {
-    grid-template-columns: 1fr 1fr;
+/* Early enough that phones in landscape get the side-by-side layout */
+@media (width >= 700px) {
+  .desk {
+    grid-template-columns: 5fr 7fr;
   }
 }
 
 @media (width >= 900px) {
   .desk {
-    grid-template-columns: 5fr 7fr;
     gap: 20px;
   }
   .letter {

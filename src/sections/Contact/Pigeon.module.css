@@ -169,8 +169,11 @@
   transform: translate(5px, 3px) rotate(5deg);
 }
 
-.perch:hover:not(:disabled) .head {
-  transform: rotate(-5deg);
+/* Touch screens keep :hover after a tap, which would freeze the bobbing */
+@media (hover: hover) {
+  .perch:hover:not(:disabled) .head {
+    transform: rotate(-5deg);
+  }
 }
 
 .eye {
