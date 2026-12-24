@@ -1,37 +1,263 @@
+import { useEffect, useRef, useState } from 'react';
+import Pigeon from './Pigeon.jsx';
 import styles from './ContactStyles.module.css';
 
+const ENDPOINT = 'https://formspree.io/f/xnnajjde';
+const EMPTY = { message: '', name: '', email: '' };
+const HEAVY = 600;           // characters before the pigeon starts to complain
+const MIN_FLIGHT_MS = 2600;  // long enough to watch the take-off
+const TIMEOUT_MS = 20000;
+
+const OPENERS = [
+  { label: 'I have a job for you', text: 'I have a role you might like. It involves ' },
+  { label: 'I found a bug', text: 'I found a bug on your website. Steps to reproduce: ' },
+  { label: 'I just like pigeons', text: 'No agenda. I am mostly here for the pigeon. ' },
+];
+
+const PET_LINES = [
+  'Coo.',
+  'Coo. (That one meant “thank you”.)',
+  'I am on the clock, you know.',
+  'Left a bit. Perfect.',
+];
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const grams = text => Math.ceil(text.length / 10);
+
+function pigeonLine({ phase, letter, checks }) {
+  if (phase === 'flying') return 'Coo coo coo coo coo!';
+  if (phase === 'delivered') return 'Nailed it. I accept payment in bread.';
+  if (phase === 'returned') return 'I couldn’t get through. Your letter is safe.';
+  if (letter.message.length > HEAVY) return 'Is this a letter or a novel? No, keep going. I lift.';
+  if (checks.every(c => c.ok)) return 'Goggles on. Say the word.';
+  if (!checks[0].ok) return 'Hi. You write it, I fly it.';
+  if (!checks[1].ok) return 'Good stuff. Who do I say it’s from?';
+  return 'And where does the reply go? I need an address.';
+}
+
 function Contact() {
+  const [letter, setLetter] = useState(EMPTY);
+  const [emailOk, setEmailOk] = useState(false);
+  const [phase, setPhase] = useState('idle'); // idle | flying | delivered | returned
+  const [receipt, setReceipt] = useState(null);
+  const [pets, setPets] = useState(0);
+  const [petLine, setPetLine] = useState(null);
+  const formRef = useRef(null);
+  const messageRef = useRef(null);
+  const receiptRef = useRef(null);
+  const errorRef = useRef(null);
+  const sceneRef = useRef(null);
+  const wantsFocus = useRef(false);
+
+  const flying = phase === 'flying';
+  const checks = [
+    { label: 'letter', ok: letter.message.trim() !== '' },
+    { label: 'signature', ok: letter.name.trim() !== '' },
+    { label: 'return address', ok: emailOk },
+  ];
+  const ready = phase === 'idle' && checks.every(c => c.ok);
+  // Openers only ever replace an empty page or another untouched opener
+  const canUseOpener = letter.message === '' || OPENERS.some(o => o.text === letter.message);
+
+  // Focus follows the outcome: the receipt, the error, or a fresh page
+  useEffect(() => {
+    if (phase === 'delivered') {
+      receiptRef.current?.focus();
+    } else if (phase === 'returned') {
+      errorRef.current?.focus();
+    } else if (phase === 'idle' && wantsFocus.current) {
+      wantsFocus.current = false;
+      messageRef.current?.focus();
+    }
+  }, [phase]);
+
+  const write = patch => {
+    setLetter(prev => ({ ...prev, ...patch }));
+    setPetLine(null);
+    if (phase === 'returned') setPhase('idle');
+  };
+
+  const applyOpener = text => {
+    write({ message: text });
+    messageRef.current?.focus();
+  };
+
+  const pet = () => {
+    setPetLine(PET_LINES[pets % PET_LINES.length]);
+    setPets(pets + 1);
+  };
+
+  const send = async e => {
+    e.preventDefault();
+    if (flying) return;
+    const form = formRef.current;
+    const body = new FormData(form);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    setPetLine(null);
+    setPhase('flying');
+    // On phones the ledge is above the letter; don't let anyone miss the take-off
+    sceneRef.current?.scrollIntoView({ block: 'nearest' });
+
+    const [response] = await Promise.all([
+      fetch(ENDPOINT, {
+        method: 'POST',
+        body,
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      }).catch(() => null),
+      sleep(reducedMotion() ? 0 : MIN_FLIGHT_MS),
+    ]);
+    clearTimeout(timer);
+
+    if (response?.ok) {
+      setReceipt({ name: letter.name.trim(), email: letter.email, weight: grams(letter.message) });
+      setLetter(EMPTY);
+      setEmailOk(false);
+      setPhase('delivered');
+    } else if (response?.status === 403) {
+      // Formspree refuses background posts when its captcha is on; its own page still accepts them
+      form.submit();
+    } else {
+      setPhase('returned');
+    }
+  };
+
+  const writeAnother = () => {
+    wantsFocus.current = true;
+    setPetLine(null);
+    setPhase('idle');
+  };
+
   return (
     <section id="contact" className="section" aria-label="Contact section">
       <div className="page">
         <div className="sectionHead">
           <span className="sectionIndex">04</span>
-          <h1 className="sectionTitle">Contact</h1>
+          <h1 className="sectionTitle">Send a pigeon</h1>
           <span className="sectionRule" aria-hidden="true" />
         </div>
-        {/* Contact form using Formspree for submissions */}
-        <form className={styles.form} action="https://formspree.io/f/xnnajjde" method="POST">
-          <div className={styles.row}>
-            <label className={styles.field}>
-              <span>Name</span>
-              <input type="text" name="name" id="name" placeholder="Name" autoComplete="name" required />
-            </label>
-            <label className={styles.field}>
-              <span>Email</span>
-              <input type="email" name="email" id="email" placeholder="Email" autoComplete="email" required />
-            </label>
+        <p className={styles.intro}>
+          Write me a letter and the pigeon will fly it over.
+        </p>
+
+        <div className={styles.desk}>
+          <Pigeon
+            sceneRef={sceneRef}
+            phase={phase}
+            line={petLine ?? pigeonLine({ phase, letter, checks })}
+            ready={ready}
+            peck={letter.message.length % 2 === 1}
+            load={Math.min(letter.message.length / (HEAVY * 2), 1)}
+            onPet={pet}
+          />
+          <p className={styles.srOnly} role="status">
+            {flying ? 'Sending your message' : petLine}
+          </p>
+
+          <div className={styles.letter}>
+            <div className={styles.stamp} aria-hidden="true">
+              <img src="/assets/hero.webp" alt="" width="800" height="800" loading="lazy" decoding="async" />
+              {phase === 'delivered' && <span className={styles.postmark}>Flown</span>}
+            </div>
+
+            {phase === 'delivered' ? (
+              <div className={styles.receipt}>
+                <h2 ref={receiptRef} tabIndex={-1}>It landed, {receipt.name}.</h2>
+                <p>
+                  Your letter is in my inbox. When I write back, it will go
+                  to <b>{receipt.email}</b> by ordinary email, because the pigeon is on a break.
+                </p>
+                <dl>
+                  <div><dt>Carrier</dt><dd>Pigeon</dd></div>
+                  <div><dt>Route</dt><dd>You to Toronto</dd></div>
+                  <div><dt>Payload</dt><dd>{receipt.weight} g</dd></div>
+                  <div><dt>Postage</dt><dd>1 breadcrumb</dd></div>
+                </dl>
+                <button type="button" className="btn btnGhost" onClick={writeAnother}>
+                  Write another
+                </button>
+              </div>
+            ) : (
+              <form ref={formRef} className={styles.form} action={ENDPOINT} method="POST" onSubmit={send}>
+                <label className={styles.salutation} htmlFor="message">Dear Hirbod,</label>
+                <textarea
+                  ref={messageRef}
+                  className={styles.message}
+                  name="message"
+                  id="message"
+                  placeholder="Write your message here…"
+                  rows={6}
+                  required
+                  readOnly={flying}
+                  value={letter.message}
+                  onChange={e => write({ message: e.target.value })}
+                />
+                <div className={styles.openers} role="group" aria-label="Opening lines">
+                  <span>Stuck?</span>
+                  {OPENERS.map(o => (
+                    <button key={o.label} type="button" disabled={flying || !canUseOpener} onClick={() => applyOpener(o.text)}>
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className={styles.row}>
+                  <label className={styles.field}>
+                    <span>Signed, your name</span>
+                    <input
+                      type="text"
+                      name="name"
+                      autoComplete="name"
+                      required
+                      readOnly={flying}
+                      value={letter.name}
+                      onChange={e => write({ name: e.target.value })}
+                    />
+                  </label>
+                  <label className={styles.field}>
+                    <span>Return address, your email</span>
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      required
+                      readOnly={flying}
+                      value={letter.email}
+                      onChange={e => {
+                        setEmailOk(e.target.validity.valid);
+                        write({ email: e.target.value });
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {phase === 'returned' && (
+                  <div ref={errorRef} className={styles.error} role="group" tabIndex={-1} aria-label="Delivery problem">
+                    <p>I couldn’t confirm that your message was delivered. Nothing you wrote is lost.</p>
+                    <button type="button" onClick={() => formRef.current.requestSubmit()}>Try again</button>
+                    <button type="button" onClick={() => formRef.current.submit()}>Send without the pigeon</button>
+                  </div>
+                )}
+
+                <div className={styles.dispatch}>
+                  <ul className={styles.checks} aria-hidden="true">
+                    {checks.map(c => (
+                      <li key={c.label} className={c.ok ? styles.ok : ''}>
+                        <span>{c.ok ? '✓' : '○'}</span> {c.label}
+                      </li>
+                    ))}
+                    <li>payload: {grams(letter.message)} g</li>
+                  </ul>
+                  <button className="btn btnPrimary" type="submit" aria-disabled={flying}>
+                    {flying ? 'In the air…' : 'Release the pigeon'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
-          <label className={styles.field}>
-            <span>Message</span>
-            <textarea name="message" id="message" placeholder="Message" rows={6} required />
-          </label>
-          <button className={`btn btnPrimary ${styles.submit}`} type="submit">
-            Submit
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        </form>
+        </div>
       </div>
     </section>
   );
