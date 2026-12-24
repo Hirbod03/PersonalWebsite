@@ -10,7 +10,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 - **Experience**: roles, dates and what I did in each.
 - **Projects**: a featured project (Pulse, a macOS menu bar app) plus two more highlights and a link to the rest of my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
-- **Contact**: write a letter and Flaky the pigeon flies it off. Under the feathers it is still a form that posts to Formspree.
+- **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form that posts to Formspree.
 - **Light and dark themes**, saved per browser.
 - **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link.
 

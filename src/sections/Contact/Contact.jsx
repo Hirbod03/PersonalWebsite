@@ -4,7 +4,7 @@ import styles from './ContactStyles.module.css';
 
 const ENDPOINT = 'https://formspree.io/f/xnnajjde';
 const EMPTY = { message: '', name: '', email: '' };
-const HEAVY = 600;           // characters before Flaky starts to complain
+const HEAVY = 600;           // characters before the pigeon starts to complain
 const MIN_FLIGHT_MS = 2600;  // long enough to watch the take-off
 const TIMEOUT_MS = 20000;
 
@@ -19,7 +19,6 @@ const PET_LINES = [
   'Coo. (That one meant “thank you”.)',
   'I am on the clock, you know.',
   'Left a bit. Perfect.',
-  'You are testing me. Hirbod does that too.',
 ];
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -29,10 +28,10 @@ const grams = text => Math.ceil(text.length / 10);
 function pigeonLine({ phase, letter, checks }) {
   if (phase === 'flying') return 'Coo coo coo coo coo!';
   if (phase === 'delivered') return 'Nailed it. I accept payment in bread.';
-  if (phase === 'returned') return 'I hit a window. Your letter is fine. I am also fine.';
+  if (phase === 'returned') return 'I couldn’t get through. Your letter is safe.';
   if (letter.message.length > HEAVY) return 'Is this a letter or a novel? No, keep going. I lift.';
   if (checks.every(c => c.ok)) return 'Goggles on. Say the word.';
-  if (!checks[0].ok) return 'Hi, I’m Flaky. You write it, I fly it.';
+  if (!checks[0].ok) return 'Hi. You write it, I fly it.';
   if (!checks[1].ok) return 'Good stuff. Who do I say it’s from?';
   return 'And where does the reply go? I need an address.';
 }
@@ -140,8 +139,7 @@ function Contact() {
           <span className="sectionRule" aria-hidden="true" />
         </div>
         <p className={styles.intro}>
-          You’ve filled in a thousand contact forms. None of them had a pigeon.
-          This is Flaky, named after the tests and much more reliable.
+          Write me a letter and the pigeon will fly it over.
         </p>
 
         <div className={styles.desk}>
@@ -169,10 +167,10 @@ function Contact() {
                 <h2 ref={receiptRef} tabIndex={-1}>It landed, {receipt.name}.</h2>
                 <p>
                   Your letter is in my inbox. When I write back, it will go
-                  to <b>{receipt.email}</b> by ordinary email, because Flaky is on a break.
+                  to <b>{receipt.email}</b> by ordinary email, because the pigeon is on a break.
                 </p>
                 <dl>
-                  <div><dt>Carrier</dt><dd>Flaky</dd></div>
+                  <div><dt>Carrier</dt><dd>Pigeon</dd></div>
                   <div><dt>Route</dt><dd>You to Toronto</dd></div>
                   <div><dt>Payload</dt><dd>{receipt.weight} g</dd></div>
                   <div><dt>Postage</dt><dd>1 breadcrumb</dd></div>

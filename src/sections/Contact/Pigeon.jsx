@@ -71,7 +71,7 @@ const Bird = ({ goggles }) => (
 );
 
 /**
- * Flaky the carrier pigeon on a Toronto window ledge.
+ * The carrier pigeon on a Toronto window ledge.
  * phase: idle | flying | delivered | returned
  */
 function Pigeon({ sceneRef, phase, line, ready, peck, load, onPet }) {
@@ -88,7 +88,7 @@ function Pigeon({ sceneRef, phase, line, ready, peck, load, onPet }) {
         style={{ '--squash': 1 - load * 0.14 }}
         onClick={onPet}
         disabled={phase === 'flying'}
-        aria-label="Pet Flaky the pigeon"
+        aria-label="Pet the pigeon"
       >
         <Bird goggles={ready || phase === 'flying'} />
       </button>

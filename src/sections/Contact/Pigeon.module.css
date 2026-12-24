@@ -73,7 +73,7 @@
   border-top: 8px solid var(--border);
 }
 
-/* ---------- What Flaky has to say ---------- */
+/* ---------- What the pigeon has to say ---------- */
 .bubble {
   position: absolute;
   z-index: 2;
@@ -152,7 +152,7 @@
   stroke-linejoin: round;
 }
 
-/* Long letters weigh Flaky down */
+/* Long letters weigh the pigeon down */
 .torso {
   transform-origin: 110px 170px;
   transform: scaleY(var(--squash));
@@ -225,7 +225,7 @@
   transform: translate(-4px, 10px) rotate(8deg);
 }
 
-/* A distant Flaky circles the CN Tower until there is an answer */
+/* The distant pigeon circles the CN Tower until there is an answer */
 .speck {
   position: absolute;
   top: 45%;
