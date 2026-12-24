@@ -5,7 +5,7 @@ export const sections = [
   { id: 'experience', label: 'Experience', enabled: true },
   { id: 'projects', label: 'Projects', enabled: true },
   { id: 'skills', label: 'Skills', enabled: false },
-  { id: 'contact', label: 'Contact', enabled: true },
+  { id: 'contact', label: 'Contact', enabled: false },
 ];
 
 export const enabledSections = sections.filter(section => section.enabled);
