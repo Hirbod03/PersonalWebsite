@@ -1,0 +1,277 @@
+.scene {
+  --sky-top: #cfe6ef;
+  --sky-low: #f7ead2;
+  --city: #a9bdc2;
+  --window: #dbe7e6;
+  --plume: #a7b0bd;
+  --plume-dark: #5d6878;
+  --plume-light: #c6ccd6;
+  position: relative;
+  min-height: 330px;
+  scroll-margin: calc(var(--nav-h) + 16px) 0 16px;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 75%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+[data-theme="dark"] .scene {
+  --sky-top: #0d1526;
+  --sky-low: #24304a;
+  --city: #111827;
+  --window: #f2c465;
+}
+
+/* ---------- Backdrop ---------- */
+.skyline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sun {
+  fill: #ffc95c;
+}
+
+.moon {
+  fill: #f4edd2;
+}
+
+.buildings {
+  fill: var(--city);
+}
+
+.windows {
+  fill: var(--window);
+}
+
+/* The sun becomes a crescent moon, and the stars come out, in the dark theme */
+.moon,
+.stars,
+[data-theme="dark"] .sun {
+  opacity: 0;
+}
+
+.stars {
+  fill: #fff;
+}
+
+[data-theme="dark"] .moon {
+  opacity: 1;
+}
+
+[data-theme="dark"] .stars {
+  opacity: 0.7;
+}
+
+.ledge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  background: var(--surface-2);
+  border-top: 8px solid var(--border);
+}
+
+/* ---------- What Flaky has to say ---------- */
+.bubble {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  left: 20px;
+  max-width: min(300px, calc(100% - 40px));
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* ---------- The bird ---------- */
+.perch {
+  position: absolute;
+  z-index: 1;
+  bottom: 34px;
+  left: 50%;
+  width: 210px;
+  margin-left: -105px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.perch:disabled {
+  cursor: default;
+}
+
+.bird {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.feathers { fill: var(--plume); }
+.dark { fill: var(--plume-dark); }
+.neck { fill: #3f8f78; }
+.sheen { fill: #8a63d2; }
+.wing { fill: var(--plume-light); }
+.beak { fill: #3a3f49; }
+.cere { fill: #f3f1ea; }
+
+.bars {
+  fill: none;
+  stroke: var(--plume-dark);
+  stroke-width: 7;
+}
+
+.legs path {
+  fill: none;
+  stroke: #e2737f;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.satchel path {
+  fill: none;
+}
+
+.satchel rect {
+  fill: var(--accent);
+}
+
+.satchel .check {
+  stroke: var(--accent-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Long letters weigh Flaky down */
+.torso {
+  transform-origin: 110px 170px;
+  transform: scaleY(var(--squash));
+  transition: transform 0.4s;
+}
+
+/* The head bobs with each keystroke */
+.head {
+  transform-origin: 140px 110px;
+  transition: transform 0.09s ease-out;
+}
+
+.peck .head {
+  transform: translate(5px, 3px) rotate(5deg);
+}
+
+.perch:hover:not(:disabled) .head {
+  transform: rotate(-5deg);
+}
+
+.eye {
+  transform-origin: 168px 41px;
+  animation: blink 4.6s infinite;
+}
+
+.goggles {
+  opacity: 0;
+  transform: translateY(-26px);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.6, 1), opacity 0.2s;
+}
+
+.gogglesOn {
+  opacity: 1;
+  transform: none;
+}
+
+.wingOpen {
+  opacity: 0;
+  transform-origin: 116px 114px;
+}
+
+/* ---------- Flight ---------- */
+.flying .perch {
+  animation: takeOff 1.3s ease-in forwards;
+}
+
+.delivered .perch,
+.returned .perch {
+  animation: land 1s ease-out;
+}
+
+.flying .legs {
+  opacity: 0;
+}
+
+.flying .wingFolded {
+  opacity: 0;
+}
+
+.flying .wingOpen {
+  opacity: 1;
+  animation: flap 0.22s ease-in-out infinite alternate;
+}
+
+.returned .goggles {
+  opacity: 1;
+  transform: translate(-4px, 10px) rotate(8deg);
+}
+
+/* A distant Flaky circles the CN Tower until there is an answer */
+.speck {
+  position: absolute;
+  top: 45%;
+  left: 40%;
+  width: 24px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.flying .speck {
+  opacity: 1;
+  animation: circle 3s 1.3s ease-in-out infinite alternate backwards;
+}
+
+@keyframes blink {
+  0%, 95%, 100% { transform: none; }
+  97.5% { transform: scaleY(0.1); }
+}
+
+@keyframes flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.7); }
+}
+
+@keyframes takeOff {
+  0% { transform: none; }
+  18% { transform: translateY(10px); }
+  90% { opacity: 1; }
+  100% { transform: translate(360px, -420px) rotate(-18deg) scale(0.6); opacity: 0; visibility: hidden; }
+}
+
+@keyframes land {
+  0% { transform: translate(-340px, -260px) rotate(14deg) scale(0.7); }
+  80% { transform: translateY(6px); }
+  100% { transform: none; }
+}
+
+@keyframes circle {
+  from { transform: translateX(-90px); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translate(110px, -24px); opacity: 1; }
+}
+
+@media (width >= 900px) {
+  .perch {
+    width: 290px;
+    margin-left: -145px;
+  }
+}
