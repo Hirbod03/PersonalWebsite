@@ -109,7 +109,12 @@ section:target {
 }
 
 .section {
-    padding: 72px 0;
+    --section-pad: 72px;
+    --nav-gap: 32px;
+    padding: var(--section-pad) 0;
+    /* Nav links stop with the heading --nav-gap below the bar, tucking the
+       rest of the section's top padding behind it */
+    scroll-margin-top: calc(var(--nav-h) + var(--nav-gap) - var(--section-pad));
 }
 
 .sectionHead {
@@ -186,7 +191,8 @@ section:target {
         padding: 0 32px;
     }
     .section {
-        padding: 110px 0;
+        --section-pad: 110px;
+        --nav-gap: 44px;
     }
     .sectionHead {
         margin-bottom: 48px;
