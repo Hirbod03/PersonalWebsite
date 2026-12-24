@@ -10,6 +10,10 @@ const links = [
   { href: '#contact', label: 'Contact' },
 ];
 
+// True only when launched from an iOS home screen icon. display-mode: standalone doesn't match there
+// because the site has no web manifest
+const isIOSWebApp = window.navigator.standalone === true;
+
 const SunIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
     <circle cx="12" cy="12" r="4" />
@@ -26,6 +30,7 @@ const MoonIcon = () => (
 const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
+  const [tintKey, setTintKey] = useState(theme);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -34,29 +39,40 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Wait out the 0.3s theme fade before replacing the strip, or iOS picks up the old colour
+  useEffect(() => {
+    if (!isIOSWebApp) return;
+    const id = setTimeout(() => setTintKey(theme), 400);
+    return () => clearTimeout(id);
+  }, [theme]);
+
   return (
-    <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`} aria-label="Main navigation">
-      <div className={styles.inner}>
-        <a href="#hero" className={styles.brand} aria-label="Hirbod Hosseini, back to top">
-          HH
-        </a>
-        <ul className={styles.navList}>
-          {links.map(link => (
-            <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className={styles.themeToggle}
-          onClick={toggleTheme}
-          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-        >
-          {theme === 'light' ? <MoonIcon /> : <SunIcon />}
-        </button>
-      </div>
-    </nav>
+    <>
+      {/* A new key makes a new element, so iOS re-reads the status bar colour after each switch */}
+      {isIOSWebApp && <div key={tintKey} className={styles.statusBarTint} aria-hidden="true" />}
+      <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`} aria-label="Main navigation">
+        <div className={styles.inner}>
+          <a href="#hero" className={styles.brand} aria-label="Hirbod Hosseini, back to top">
+            HH
+          </a>
+          <ul className={styles.navList}>
+            {links.map(link => (
+              <li key={link.href}>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className={styles.themeToggle}
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+          </button>
+        </div>
+      </nav>
+    </>
   );
 };
 
