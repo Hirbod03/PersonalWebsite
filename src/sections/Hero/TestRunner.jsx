@@ -22,6 +22,13 @@ const seconds = ms => `${(ms / 1000).toFixed(3)}s`;
 
 const ICONS = { idle: '○', running: '◌', pass: '✓', fail: '✗', retry: '↻' };
 
+// The symbols macOS shows on the window buttons: close, minimize, zoom
+const LIGHTS = [
+  'M3 3l4 4M7 3l-4 4',
+  'M2.4 5h5.2',
+  'M4 2.8h3.2V6zM2.8 4v3.2H6z',
+];
+
 function readPresses() {
   try {
     return Number(localStorage.getItem(STORAGE_KEY)) || 0;
@@ -93,7 +100,9 @@ function TestRunner({ onPass }) {
     <div className={styles.runner}>
       <div className={styles.window}>
         <div className={styles.titleBar}>
-          <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+          <span className={styles.dots} aria-hidden="true">
+            {LIGHTS.map(d => <i key={d}><svg viewBox="0 0 10 10"><path d={d} /></svg></i>)}
+          </span>
           <span className={styles.fileName}>HirbodTests.swift</span>
           <span className={styles.counter} title="Times this button has been pressed in this browser">
             presses: <b>{presses}</b>

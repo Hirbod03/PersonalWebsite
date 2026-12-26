@@ -1,0 +1,222 @@
+/* The card is a body below the button plus a tab that wraps the button itself, so the neighbouring
+   buttons stay visible and clickable while it is open. */
+.social {
+    --gap: 6px;      /* button to body */
+    --wrap: 5px;     /* tab around the button */
+    --fillet: 10px;  /* inside curve where the tab meets the body */
+    position: relative;
+}
+
+/* --x is how far the button sits from the body's left edge. The two differ by one button and one
+   gap, so both bodies open in the same place. */
+.linkedin {
+    --brand: #0a66c2;
+    --x: 80px;
+}
+
+.github {
+    --brand: #24292f;
+    --x: 136px;
+}
+
+.link {
+    position: relative;
+    z-index: 3;
+}
+
+.open .link,
+.open .link:hover {
+    color: #fff;
+    border-color: transparent;
+}
+
+.open .link:focus-visible {
+    outline-color: #fff;
+    outline-offset: -3px;
+}
+
+.card {
+    --origin: calc(var(--x) + 23px) calc(-23px - var(--gap));
+    position: absolute;
+    top: calc(100% + var(--gap));
+    left: calc(-1 * var(--x));
+    z-index: 1;
+    width: 236px;
+    color: #fff;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
+    /* The colour spreads out from the button */
+    clip-path: circle(20px at var(--origin));
+    visibility: hidden;
+    transition: clip-path 0.2s ease-in, visibility 0.2s;
+}
+
+.open .card {
+    z-index: 2;
+    clip-path: circle(320px at var(--origin));
+    visibility: visible;
+    transition: clip-path 0.45s cubic-bezier(0.3, 0.7, 0.3, 1), visibility 0s;
+}
+
+.tab {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: calc(var(--x) - var(--wrap));
+    width: calc(46px + 2 * var(--wrap));
+    height: calc(46px + var(--wrap) + var(--gap) + 1px);
+    border-radius: 28px 28px 0 0;
+    background: var(--brand);
+}
+
+.tab::before,
+.tab::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    width: var(--fillet);
+    height: var(--fillet);
+}
+
+.tab::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--fillet) - 0.5px), var(--brand) var(--fillet));
+}
+
+.tab::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--fillet) - 0.5px), var(--brand) var(--fillet));
+}
+
+.body {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    padding: 14px 16px 16px;
+    border-radius: 18px;
+    background: var(--brand);
+    line-height: 1.25;
+    overflow: hidden;
+}
+
+.watermark {
+    position: absolute;
+    top: -22px;
+    right: -20px;
+    opacity: 0.14;
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+
+.watermark svg {
+    display: block;
+    width: 100px;
+    height: 100px;
+}
+
+.label {
+    position: relative;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.username {
+    position: relative;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    user-select: all;
+    -webkit-user-select: all;
+}
+
+.username::selection {
+    background: #fff;
+    color: var(--brand);
+}
+
+/* ---------- LinkedIn art ---------- */
+.network {
+    position: relative;
+    width: 100%;
+}
+
+.network svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.network line {
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.network circle {
+    fill: #fff;
+}
+
+.network img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.open .network line {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.6s 0.15s ease-out;
+}
+
+/* ---------- GitHub art ---------- */
+.graph {
+    position: relative; /* above the watermark */
+    display: block;
+    width: 100%;
+}
+
+.graph rect {
+    fill: rgba(255, 255, 255, 0.08);
+}
+
+.open .graph .commit {
+    fill: #39d353;
+    transition: fill 0.2s calc(0.12s + var(--col) * 0.018s);
+}
+
+/* On short windows the buttons sit near the bottom edge, so the card opens upwards instead */
+@media (width >= 900px) and (height < 860px) {
+    .card {
+        --origin: calc(var(--x) + 23px) calc(100% + 23px + var(--gap));
+        top: auto;
+        bottom: calc(100% + var(--gap));
+    }
+    .tab {
+        top: calc(100% - 1px);
+        bottom: auto;
+        border-radius: 0 0 28px 28px;
+    }
+    .tab::before,
+    .tab::after {
+        top: 1px;
+        bottom: auto;
+    }
+    .tab::before {
+        background: radial-gradient(circle at 0 100%, transparent calc(var(--fillet) - 0.5px), var(--brand) var(--fillet));
+    }
+    .tab::after {
+        background: radial-gradient(circle at 100% 100%, transparent calc(var(--fillet) - 0.5px), var(--brand) var(--fillet));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .open .network line,
+    .open .graph .commit {
+        transition-delay: 0s;
+    }
+}
