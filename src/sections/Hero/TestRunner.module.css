@@ -28,6 +28,9 @@
 .dots {
   display: flex;
   gap: 6px;
+  /* A slightly larger hover area, without moving anything */
+  padding: 6px;
+  margin: -6px;
 }
 
 .dots i {
@@ -35,6 +38,30 @@
   height: 10px;
   border-radius: 50%;
   background: var(--border);
+  transition: background-color 0.12s;
+}
+
+.dots svg {
+  display: block;
+  opacity: 0;
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  transition: opacity 0.12s;
+}
+
+.dots i:last-child svg {
+  fill: rgba(0, 0, 0, 0.6);
+  stroke: none;
+}
+
+/* Like an inactive macOS window: hovering any one of the buttons lights up all three */
+@media (hover: hover) {
+  .dots:hover i:nth-child(1) { background: #ff5f57; }
+  .dots:hover i:nth-child(2) { background: #febc2e; }
+  .dots:hover i:nth-child(3) { background: #28c840; }
+  .dots:hover svg { opacity: 1; }
 }
 
 .fileName {
