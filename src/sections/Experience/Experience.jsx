@@ -8,6 +8,7 @@ const experiences = [
     company: 'TCS',
     responsibilities: [
       'Test iOS and Android banking apps across devices and OS versions, from new features to release regressions',
+      'Write Java and Appium UI tests with the Page Object Model: page objects for locators, plus step and test objects',
       'Automate real-device runs on Perfecto, validate backend APIs with Postman and triage defects with developers',
     ],
     typeOfEmployment: 'Full-time',
