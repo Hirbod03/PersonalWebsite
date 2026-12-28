@@ -26,7 +26,7 @@ function DotField({ pulse, originRef }) {
       const css = getComputedStyle(document.body);
       s.colors = {
         dot: css.getPropertyValue('--border').trim() || '#ddd',
-        accent: css.getPropertyValue('--accent').trim() || '#0a8f4e',
+        accent: css.getPropertyValue('--accent').trim() || '#087540',
       };
     };
 

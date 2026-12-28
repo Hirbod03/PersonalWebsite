@@ -89,7 +89,7 @@ export function renderDashboard(runs, repoUrl) {
   /* The colours and fonts match src/App.css */
   :root {
     --bg: #f5f4ef; --surface: #fff; --surface-2: #eeede6; --border: #e2e0d7; --text: #17171b; --muted: #5f5f68;
-    --accent: #0a8f4e; --accent-soft: rgba(10, 143, 78, .1); --fail: #c92f2f; --fail-soft: rgba(217, 58, 58, .1);
+    --accent: #087540; --accent-soft: rgba(8, 117, 64, .1); --fail: #c92f2f; --fail-soft: rgba(217, 58, 58, .1);
     --mono: 'JetBrains Mono', ui-monospace, monospace;
   }
   @media (prefers-color-scheme: dark) {

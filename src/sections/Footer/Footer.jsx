@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './FooterStyles.module.css';
 import { useTheme } from '../../common/ThemeContext.jsx';
-import { bodyTextContrast, findCutOff, javaScriptKB } from './checks';
+import { findCutOff, javaScriptKB, textContrast } from './checks';
 
 const REPO = 'https://github.com/Hirbod03/PersonalWebsite';
 const DASHBOARD = 'https://hirbod03.github.io/PersonalWebsite/';
 const HASH = '#built'; // hirbod.site/#built opens the list straight away
-const MIN_CONTRAST = 4.5; // WCAG AA for body text
+const MIN_CONTRAST = 4.5; // WCAG AA for text
 const JS_BUDGET_KB = 100;
 
 const source = path => ({ label: path.split('/').pop(), url: `${REPO}/blob/main/${path}` });
@@ -39,7 +39,7 @@ const CHECKS = [
   {
     id: 'themes',
     title: 'Themes',
-    note: `Light and dark are two sets of CSS variables. A small script applies your choice before the first paint, so there is no flash. Body text has to stay above ${MIN_CONTRAST}:1.`,
+    note: `Light and dark are two sets of CSS variables. A small script applies your choice before the first paint, so there is no flash. Body and green text has to stay above ${MIN_CONTRAST}:1.`,
     links: [source('src/App.css'), source('index.html')],
   },
   {
@@ -66,7 +66,7 @@ const renderLinks = links => (
 
 const measurePage = theme => {
   const cutOff = findCutOff().length;
-  const contrast = bodyTextContrast();
+  const contrast = textContrast();
   const kb = javaScriptKB();
   return {
     layout: { passed: cutOff === 0, value: `${cutOff} cut off at ${document.documentElement.clientWidth}px` },
