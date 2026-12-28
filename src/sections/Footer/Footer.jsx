@@ -19,7 +19,7 @@ const ARCHITECTURE = [
   },
   {
     title: 'Loading',
-    note: 'The navbar and hero come in the first file. Everything below them is split into smaller files that load right after, so the top of the page never waits for the rest.',
+    note: 'The navbar and hero come in the first file. The sections below them load right after in smaller files, so the top of the page never waits for the rest. PitchViz only loads when you open it.',
     links: [source('src/App.jsx')],
   },
   {
@@ -193,6 +193,11 @@ function Footer() {
               );
             })}
           </ul>
+
+          <p className={styles.thanks}>
+            Thanks to <a href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a> for
+            pair programming on this site.
+          </p>
         </div>
       </div>
     </footer>

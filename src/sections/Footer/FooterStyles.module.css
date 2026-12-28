@@ -118,14 +118,21 @@
   font-size: 13px;
 }
 
-.links a {
+.links a,
+.thanks a {
   text-decoration-color: var(--border);
   text-underline-offset: 4px;
   transition: color 0.2s;
 }
 
-.links a:hover {
+.links a:hover,
+.thanks a:hover {
   color: var(--accent);
+}
+
+.thanks {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
 @media (width >= 800px) {
