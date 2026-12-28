@@ -19,6 +19,12 @@
     --x: 136px;
 }
 
+/* The buttons are centred here, so the card moves left to stay on narrow screens */
+@media (width < 900px) {
+    .linkedin { --x: 100px; }
+    .github { --x: 156px; }
+}
+
 .link {
     position: relative;
     z-index: 3;
