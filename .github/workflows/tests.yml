@@ -132,8 +132,10 @@ jobs:
           MARKER: <!-- test-report -->
           REPORT: ${{ needs.report.outputs.comment }}
           NO_REPORT: |
-            ### ⚠️ No test results
+            ### 🥚 No test results
 
-            The run stopped before it could publish a report, for example because the site didn't build. **[See the log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
+            > 🐦 The pigeon came back with nothing.
 
-            <sub>Run ${{ github.run_number }} on ${{ github.event.pull_request.head.sha }}</sub>
+            The run stopped before it could publish a report, for example because the site didn't build. **[🪵 See the log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
+
+            <sub>📮 Delivered by pigeon · Run ${{ github.run_number }} on ${{ github.event.pull_request.head.sha }}</sub>
