@@ -195,8 +195,11 @@ function Footer() {
           </ul>
 
           <p className={styles.thanks}>
-            Thanks to <a href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a> for
-            pair programming on this site.
+            {/* The pixel character from Claude Code's welcome screen */}
+            <svg viewBox="1 0 16 10" width="32" height="20" fill="#d97757" fillRule="evenodd" shapeRendering="crispEdges" aria-hidden="true">
+              <path d="M3 0h12v4h2v2h-2v2h-1v2h-1v-2h-1v2h-1v-2H7v2H6v-2H5v2H4v-2H3V6H1V4h2zM5 2h1v2H5zM12 2h1v2h-1z" />
+            </svg>
+            Thanks to Claude Code for pair programming on this site.
           </p>
         </div>
       </div>

@@ -118,21 +118,26 @@
   font-size: 13px;
 }
 
-.links a,
-.thanks a {
+.links a {
   text-decoration-color: var(--border);
   text-underline-offset: 4px;
   transition: color 0.2s;
 }
 
-.links a:hover,
-.thanks a:hover {
+.links a:hover {
   color: var(--accent);
 }
 
 .thanks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding-top: 20px;
   border-top: 1px solid var(--border);
+}
+
+.thanks svg {
+  flex-shrink: 0;
 }
 
 @media (width >= 800px) {
