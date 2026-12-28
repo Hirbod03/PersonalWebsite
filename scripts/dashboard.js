@@ -4,7 +4,7 @@ export const seconds = ms => `${(ms / 1000).toFixed(1)}s`
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const time = iso => `<time datetime="${iso}">${iso.slice(0, 16).replace('T', ' ')} UTC</time>`
 export const isFailed = test => test.status === 'failed' || test.status === 'broken'
-const groupBy = (items, key) => items.reduce((groups, item) => groups.set(item[key], [...(groups.get(item[key]) ?? []), item]), new Map())
+export const groupBy = (items, key) => items.reduce((groups, item) => groups.set(item[key], [...(groups.get(item[key]) ?? []), item]), new Map())
 
 const LABELS = { passed: 'Passed', failed: 'Failed', broken: 'Failed', skipped: 'Skipped', unknown: 'Unknown' }
 const MARKS = { passed: '✓', failed: '✗', broken: '✗', skipped: '–', unknown: '?' }

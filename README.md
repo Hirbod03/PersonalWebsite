@@ -47,9 +47,9 @@ The Playwright suite in `tests/` runs against the production build in Chromium a
 
 ### Test dashboard
 
-Every run on GitHub publishes its report to **[hirbod03.github.io/PersonalWebsite](https://hirbod03.github.io/PersonalWebsite/)**, and the pull request links to it as "Test report". The pull request also gets a comment with the results, any failed or flaky tests and the link, which each new run updates. The dashboard shows `main`'s latest results and the last 30 runs. Each test has its steps, timings and history; a failed one also has its error, a screenshot, and a video and trace of the retry.
+Every run on GitHub publishes its report to **[hirbod03.github.io/PersonalWebsite](https://hirbod03.github.io/PersonalWebsite/)**, and the pull request links to it as "Test report". The pull request also gets a comment from the pigeon, with the results, any failed or flaky tests and the link. Each new run updates it. The dashboard shows `main`'s latest results and the last 30 runs. Each test has its steps, timings and history; a failed one also has its error, a screenshot, and a video and trace of the retry.
 
-`scripts/publish-report.js` builds the dashboard on the `gh-pages` branch, along with the `latest.json` that the site's footer reads. Don't edit that branch by hand, as each run replaces it. `scripts/comment.js` writes the comment.
+`scripts/publish-report.js` builds the dashboard on the `gh-pages` branch, along with the `latest.json` that the site's footer reads. Don't edit that branch by hand, as each run replaces it. `scripts/comment.js` writes the comment, and `scripts/pigeon.js` draws its banner and holds the pigeon's lines.
 
 ## Showing and hiding sections
 
