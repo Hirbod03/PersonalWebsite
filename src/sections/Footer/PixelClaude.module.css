@@ -1,0 +1,68 @@
+/* Every animation moves in whole steps, like a sprite. App.css stops them for reduced motion. */
+.claude {
+  flex-shrink: 0;
+  overflow: visible;
+  fill: #d97757;
+  shape-rendering: crispEdges;
+}
+
+.eyes {
+  fill: var(--bg);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4s step-end infinite;
+}
+
+/* Every 6 seconds: a shuffle from foot to foot */
+.body {
+  animation: bob 6s step-end infinite;
+}
+
+.legsA {
+  animation: stepA 6s step-end infinite;
+}
+
+.legsB {
+  animation: stepB 6s step-end infinite;
+}
+
+/* Hovering over the line makes him jump, arms up */
+@media (hover: hover) {
+  :hover > .claude {
+    animation: jump 0.5s step-end infinite;
+  }
+
+  :hover > .claude .arms {
+    transform: translateY(-3px);
+  }
+
+  :hover > .claude :is(.body, .legsA, .legsB) {
+    animation: none;
+  }
+}
+
+@keyframes blink {
+  0%, 97% { transform: none; }
+  94% { transform: scaleY(0.25); }
+}
+
+@keyframes bob {
+  0%, 72%, 78%, 84%, 90% { transform: none; }
+  69%, 75%, 81%, 87% { transform: translateY(-1px); }
+}
+
+@keyframes stepA {
+  0%, 72%, 84% { transform: none; }
+  69%, 81% { transform: translateY(-1px); }
+}
+
+@keyframes stepB {
+  0%, 78%, 90% { transform: none; }
+  75%, 87% { transform: translateY(-1px); }
+}
+
+@keyframes jump {
+  0%, 80% { transform: none; }
+  20%, 60% { transform: translateY(-4px); }
+  40% { transform: translateY(-6px); }
+}

@@ -136,10 +136,6 @@
   border-top: 1px solid var(--border);
 }
 
-.thanks svg {
-  flex-shrink: 0;
-}
-
 @media (width >= 800px) {
   .architecture {
     grid-template-columns: repeat(3, 1fr);
