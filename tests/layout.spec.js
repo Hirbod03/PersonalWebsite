@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { findCutOff } from '../src/sections/Footer/checks.js'
 
 const { step } = test
 
@@ -53,16 +54,6 @@ for (const width of [...STACKED, ...TWO_COLUMN]) {
     await step('The lower sections load', () =>
       expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible())
     await step('All text, links, buttons and images are inside the page', () =>
-      // The page hides sideways overflow, so its scroll width alone would miss clipped content
-      expect.poll(() => page.locator('main').evaluate(main => {
-        const edge = document.documentElement.clientWidth
-        return [...main.querySelectorAll('h1, h2, h3, p, li, a, button, img')]
-          .filter(el => !el.closest('[aria-hidden="true"], [role="tooltip"]'))
-          .filter(el => {
-            const { left, right } = el.getBoundingClientRect()
-            return left < -1 || right > edge + 1
-          })
-          .map(el => `${el.tagName}: ${el.textContent.trim().slice(0, 40)}`)
-      })).toEqual([]))
+      expect.poll(() => page.evaluate(findCutOff)).toEqual([]))
   })
 }

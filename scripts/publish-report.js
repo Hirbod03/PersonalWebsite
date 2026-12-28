@@ -1,6 +1,7 @@
 // Turns allure-results into a report and publishes it to the gh-pages branch, which GitHub Pages
 // serves. The branch holds:
 //   index.html      the dashboard
+//   latest.json     main's latest result, which the site's footer shows
 //   runs/<number>/  one report per run, plus run.json with the details the dashboard shows
 //   history.jsonl   main's past results, for the report's history and trend charts
 import { execFileSync } from 'node:child_process'
@@ -107,6 +108,11 @@ function publish() {
       rmSync(join(site, 'runs', String(old.number)), { recursive: true })
     }
     writeFileSync(join(site, 'index.html'), renderDashboard(kept, repoUrl))
+    if (latestMain) {
+      const { status, tests } = latestMain
+      const passed = tests.filter(t => t.status === 'passed').length
+      writeFileSync(join(site, 'latest.json'), JSON.stringify({ status, passed, total: tests.length }))
+    }
     writeFileSync(join(site, '.nojekyll'), '') // serve the files as they are
 
     // A single commit with no parent, so that deleted reports don't pile up in the branch's history
