@@ -95,6 +95,8 @@ jobs:
     if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     permissions:
       pull-requests: write
       deployments: read # see when the report is live
@@ -132,10 +134,13 @@ jobs:
           MARKER: <!-- test-report -->
           REPORT: ${{ needs.report.outputs.comment }}
           NO_REPORT: |
+            <picture><source media="(prefers-color-scheme: dark)" srcset="${{ env.SITE }}/no-report-dark.svg"><img src="${{ env.SITE }}/no-report-light.svg" width="100%" alt="The pigeon says: I looked everywhere. There is no report."></picture>
+
             ### 🥚 No test results
 
-            > 🐦 The pigeon came back with nothing.
+            > [!WARNING]
+            > The run stopped before it could publish a report, for example because the site didn't build.
 
-            The run stopped before it could publish a report, for example because the site didn't build. **[🪵 See the log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
+            [<kbd> 🪵 See the log </kbd>](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
 
             <sub>📮 Delivered by pigeon · Run ${{ github.run_number }} on ${{ github.event.pull_request.head.sha }}</sub>

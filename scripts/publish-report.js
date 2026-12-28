@@ -2,14 +2,16 @@
 // serves. The branch holds:
 //   index.html      the dashboard
 //   runs/<number>/  one report per run, plus run.json with the details the dashboard shows
+//   no-report-*.svg the pull request comment's banner when a run has no report
 //   history.jsonl   main's past results, for the report's history and trend charts
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { renderComment } from './comment.js'
+import { bannerPath, renderComment } from './comment.js'
 import { renderDashboard } from './dashboard.js'
+import { NO_REPORT, pigeonFor, renderPigeon } from './pigeon.js'
 
 const BRANCH = 'gh-pages'
 const KEEP_RUNS = 30
@@ -55,6 +57,7 @@ function describeRun(reportDir) {
     })
   return {
     number: runNumber,
+    attempt: Number(env.GITHUB_RUN_ATTEMPT ?? 1),
     status: env.TEST_RESULT === 'success' ? 'passed' : 'failed',
     main: isMain,
     title: pr?.title ?? event.head_commit?.message.split('\n')[0] ?? env.GITHUB_REF_NAME,
@@ -94,6 +97,11 @@ function publish() {
     })
     const current = describeRun(reportDir)
     writeFileSync(join(reportDir, 'run.json'), JSON.stringify(current))
+    for (const theme of ['light', 'dark']) {
+      if (pr) writeFileSync(join(site, bannerPath(current, theme)), renderPigeon(pigeonFor(current), theme))
+      // For the comment in tests.yml, when a run has no report to show
+      writeFileSync(join(site, `no-report-${theme}.svg`), renderPigeon(NO_REPORT, theme))
+    }
 
     const runs = readdirSync(join(site, 'runs'))
       .map(name => join(site, 'runs', name, 'run.json'))
