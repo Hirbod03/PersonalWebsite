@@ -14,22 +14,37 @@ export function findCutOff() {
     .map(el => `${el.tagName}: ${el.textContent.trim().slice(0, 40)}`);
 }
 
-// Relative luminance of a #rrggbb colour, as WCAG defines it
-const luminance = hex => {
-  const [r, g, b] = [1, 3, 5]
-    .map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+// [red, green, blue, alpha] from a #rrggbb or rgba() colour
+const parse = color => (color.startsWith('#')
+  ? [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)).concat(1)
+  : color.match(/[\d.]+/g).map(Number));
+
+// What a see-through colour looks like on top of a solid one
+const layer = ([r, g, b, alpha], below) => [r, g, b].map((c, i) => c * alpha + below[i] * (1 - alpha));
+
+// Relative luminance, as WCAG defines it
+const luminance = color => {
+  const [r, g, b] = color
+    .map(c => c / 255)
     .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-// The lowest contrast ratio between the current theme's body text colours and what they sit on
-export function bodyTextContrast() {
+const contrast = (a, b) => {
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+// The lowest contrast ratio between the current theme's text colours and what they sit on. Accent text
+// also sits on its own tint, in the badges, which is the hardest to read.
+export function textContrast() {
   const css = getComputedStyle(document.body);
-  const read = token => luminance(css.getPropertyValue(token).trim());
-  const ratios = ['--text', '--muted'].flatMap(text => ['--bg', '--surface'].map(background => {
-    const [dark, light] = [read(text), read(background)].sort((a, b) => a - b);
-    return (light + 0.05) / (dark + 0.05);
-  }));
+  const [text, muted, accent, tint, ...backgrounds] = ['--text', '--muted', '--accent', '--accent-soft', '--bg', '--surface']
+    .map(token => parse(css.getPropertyValue(token).trim()));
+  const ratios = backgrounds.flatMap(background => [
+    ...[text, muted, accent].map(color => contrast(color.slice(0, 3), background.slice(0, 3))),
+    contrast(accent.slice(0, 3), layer(tint, background)),
+  ]);
   return Math.min(...ratios);
 }
 
