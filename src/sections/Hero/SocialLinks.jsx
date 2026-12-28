@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import styles from './SocialLinks.module.css'
+import { GITHUB, LINKEDIN } from '../../common/profiles'
 
 const LinkedInIcon = () => (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -67,8 +68,8 @@ const Contributions = () => (
 // The usernames show in a card around each button, so people can still find the account if the link
 // fails or, like LinkedIn, asks them to log in first.
 const SOCIALS = [
-    { id: 'linkedin', label: 'LinkedIn', username: 'hirbod03', url: 'https://www.linkedin.com/in/hirbod03/', Icon: LinkedInIcon, Art: Network },
-    { id: 'github', label: 'GitHub', username: 'Hirbod03', url: 'https://github.com/Hirbod03', Icon: GitHubIcon, Art: Contributions },
+    { id: 'linkedin', ...LINKEDIN, Icon: LinkedInIcon, Art: Network },
+    { id: 'github', ...GITHUB, Icon: GitHubIcon, Art: Contributions },
 ]
 
 function SocialLinks() {

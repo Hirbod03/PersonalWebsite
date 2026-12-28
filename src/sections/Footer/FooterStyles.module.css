@@ -1,12 +1,59 @@
-/* Quiet on purpose: one line until someone opens it */
 .footer {
   /* The bottom padding keeps the text clear of the back-to-top button */
-  padding: 24px 0 88px;
+  padding: 48px 0 88px;
   border-top: 1px solid var(--border);
-  /* Opening it lines the border up with the navbar's */
-  scroll-margin-top: calc(var(--nav-h) - 1px);
   font-size: 15px;
   color: var(--muted);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px 20px;
+}
+
+.about {
+  grid-column: 1 / -1;
+}
+
+.name {
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.label {
+  margin-bottom: 8px;
+  font: 500 13px/1.6 var(--font-mono);
+  letter-spacing: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.list a:hover {
+  color: var(--accent);
+}
+
+/* How it's built: quiet on purpose, one line until someone opens it */
+.built {
+  margin-top: 40px;
+  /* Opening it tucks the rule above it behind the navbar */
+  scroll-margin-top: calc(var(--nav-h) - 3px);
 }
 
 .bar {
@@ -14,6 +61,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
 .heading {
@@ -116,6 +165,14 @@
 }
 
 @media (width >= 800px) {
+  .main {
+    grid-template-columns: 1fr 160px 160px;
+  }
+
+  .about {
+    grid-column: auto;
+  }
+
   .row {
     grid-template-columns: 280px 1fr;
     gap: 32px;

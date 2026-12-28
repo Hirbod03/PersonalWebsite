@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './FooterStyles.module.css';
+import CV from '../../assets/cv.pdf';
+import { GITHUB, LINKEDIN } from '../../common/profiles';
 import { useTheme } from '../../common/ThemeContext.jsx';
+import { enabledSections } from '../../sections.config';
 import { bodyTextContrast, findCutOff, javaScriptKB } from './checks';
 
-const REPO = 'https://github.com/Hirbod03/PersonalWebsite';
+const REPO = `${GITHUB.url}/PersonalWebsite`;
 const DASHBOARD = 'https://hirbod03.github.io/PersonalWebsite/';
 const HASH = '#built'; // hirbod.site/#built opens the list straight away
 const MIN_CONTRAST = 4.5; // WCAG AA for body text
@@ -54,11 +57,11 @@ function Footer() {
   const [open, setOpen] = useState(() => window.location.hash === HASH);
   const [page, setPage] = useState({});
   const [suite, setSuite] = useState(null);
-  const footerRef = useRef(null);
+  const builtRef = useRef(null);
 
   // The list opens below the fold, so bring it into view
   useEffect(() => {
-    if (open) footerRef.current.scrollIntoView();
+    if (open) builtRef.current.scrollIntoView();
   }, [open]);
 
   // For a visitor arriving on #built, the sections above can still be loading and push the list back
@@ -66,7 +69,7 @@ function Footer() {
   useEffect(() => {
     if (window.location.hash !== HASH) return;
     const listeners = new AbortController();
-    const observer = new ResizeObserver(() => footerRef.current.scrollIntoView({ behavior: 'instant' }));
+    const observer = new ResizeObserver(() => builtRef.current.scrollIntoView({ behavior: 'instant' }));
     const stop = () => {
       observer.disconnect();
       listeners.abort();
@@ -110,8 +113,31 @@ function Footer() {
   const results = { ...page, suite };
 
   return (
-    <footer id="built" ref={footerRef} className={styles.footer}>
-      <div className="page">
+    <footer className={styles.footer}>
+      <div className={`page ${styles.main}`}>
+        <div className={styles.about}>
+          <p className={styles.name}>Hirbod Hosseini</p>
+          <p>Mobile Quality Engineer in Toronto.</p>
+        </div>
+        <nav aria-label="Footer">
+          <h2 className={styles.label}>Pages</h2>
+          <ul className={styles.list}>
+            {enabledSections.map(({ id, label }) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
+            <li><a href="/pitchviz">PitchViz</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 className={styles.label}>Find me</h2>
+          <ul className={styles.list}>
+            {[LINKEDIN, GITHUB].map(({ label, url }) => (
+              <li key={label}><a href={url} target="_blank" rel="noopener noreferrer">{label}</a></li>
+            ))}
+            <li><a href={CV} download>Resume (PDF)</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="built" ref={builtRef} className={`page ${styles.built}`}>
         <div className={styles.bar}>
           <p>No UI library, and tested on every change.</p>
           <h2 className={styles.heading}>

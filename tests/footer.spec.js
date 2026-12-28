@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { enabledSections } from '../src/sections.config.js'
 
 const { step } = test
 
@@ -10,6 +11,27 @@ const row = (page, title) => page.getByRole('contentinfo').getByRole('listitem')
 const mockLatestRun = (page, response) => page.route('**/latest.json', route => route.fulfill(response))
 
 test.beforeEach(({ page }) => mockLatestRun(page, { json: { status: 'passed', passed: 60, total: 60 } }))
+
+test('footer links to the pages, profiles and resume', async ({ page }) => {
+  const footer = page.getByRole('contentinfo')
+  const link = name => footer.getByRole('link', { name, exact: true })
+  await step('Open the home page', () => page.goto('/'))
+  await step('The page links match the navbar, plus PitchViz', async () => {
+    await expect(footer.getByRole('navigation').getByRole('link'))
+      .toHaveText([...enabledSections.map(({ label }) => label), 'PitchViz'])
+    await expect(link('PitchViz')).toHaveAttribute('href', '/pitchviz')
+  })
+  await step('The profiles and resume are the same as in the hero', async () => {
+    for (const [name, heroName] of [['LinkedIn', 'LinkedIn profile'], ['GitHub', 'GitHub profile'], ['Resume (PDF)', 'Download resume']]) {
+      const heroLink = page.locator('#hero').getByRole('link', { name: heroName })
+      await expect(link(name)).toHaveAttribute('href', await heroLink.getAttribute('href'))
+    }
+  })
+  await step('A page link scrolls back up to its section', async () => {
+    await link('Experience').click()
+    await expect(page.getByRole('heading', { name: 'Experience', exact: true })).toBeInViewport()
+  })
+})
 
 test('how it\'s built is closed until asked for, and every check passes', async ({ page }) => {
   await step('Open the home page, where the list is closed', async () => {
