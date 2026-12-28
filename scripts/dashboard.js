@@ -1,23 +1,31 @@
 // The test dashboard's page: main's latest run in full, then every recent run.
 const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
-const seconds = ms => `${(ms / 1000).toFixed(1)}s`
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+export const seconds = ms => `${(ms / 1000).toFixed(1)}s`
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const time = iso => `<time datetime="${iso}">${iso.slice(0, 16).replace('T', ' ')} UTC</time>`
-const failed = test => test.status === 'failed' || test.status === 'broken'
+export const isFailed = test => test.status === 'failed' || test.status === 'broken'
 const groupBy = (items, key) => items.reduce((groups, item) => groups.set(item[key], [...(groups.get(item[key]) ?? []), item]), new Map())
 
 const LABELS = { passed: 'Passed', failed: 'Failed', broken: 'Failed', skipped: 'Skipped', unknown: 'Unknown' }
 const MARKS = { passed: '✓', failed: '✗', broken: '✗', skipped: '–', unknown: '?' }
 
-const BROWSERS = { chromium: 'Chromium', webkit: 'WebKit' }
+export const BROWSERS = { chromium: 'Chromium', webkit: 'WebKit' }
 // "test-runner.spec.js" becomes "Test runner"
-const suiteName = file => {
+export const suiteName = file => {
   if (file === 'pitchviz.spec.js') return 'PitchViz'
   const words = file.replace(/\.spec\.js$/, '').replaceAll('-', ' ')
   return words[0].toUpperCase() + words.slice(1)
 }
 
-const testUrl = (run, test) => `runs/${run.number}/#${encodeURIComponent(test.id)}`
+export const testUrl = (run, test) => `runs/${run.number}/#${encodeURIComponent(test.id)}`
+export const errorMessage = test => (test.error ?? 'No error message').split('\n\nCall log')[0]
+
+export function headline(run) {
+  const failures = run.tests.filter(isFailed).length
+  if (failures) return `${plural(failures, 'test')} failing`
+  // A run can also fail outside its tests, for example by timing out
+  return run.status === 'passed' ? 'All tests pass' : 'The run failed'
+}
 
 const source = (run, repoUrl) => [
   run.pr ? `<a href="${repoUrl}/pull/${run.pr}">PR #${run.pr}</a>` : `<span>${escape(run.branch)}</span>`,
@@ -30,14 +38,14 @@ const failure = run => test => `
         <div>
           <h3><a href="${testUrl(run, test)}">${escape(test.name)}</a></h3>
           <p class="muted">${escape(suiteName(test.file))} · ${escape(BROWSERS[test.browser] ?? test.browser)}</p>
-          <pre>${escape((test.error ?? 'No error message').split('\n\nCall log')[0])}</pre>
+          <pre>${escape(errorMessage(test))}</pre>
         </div>
       </article>`
 
 function suites(run) {
   const browsers = [...new Set(run.tests.map(t => t.browser))].sort()
   const cell = test => test
-    ? `<td><a class="result ${failed(test) ? 'failed' : test.status}" href="${testUrl(run, test)}" aria-label="${LABELS[test.status]} in ${seconds(test.duration)}, see the steps"><b>${MARKS[test.status]}</b> ${seconds(test.duration)}${test.retries ? ' <i>retried</i>' : ''}</a></td>`
+    ? `<td><a class="result ${isFailed(test) ? 'failed' : test.status}" href="${testUrl(run, test)}" aria-label="${LABELS[test.status]} in ${seconds(test.duration)}, see the steps"><b>${MARKS[test.status]}</b> ${seconds(test.duration)}${test.retries ? ' <i>retried</i>' : ''}</a></td>`
     : '<td class="muted">–</td>'
 
   return [...groupBy(run.tests, 'file')].sort(([a], [b]) => a.localeCompare(b)).map(([file, tests]) => `
@@ -50,7 +58,7 @@ function suites(run) {
 }
 
 const runRow = repoUrl => run => {
-  const failures = run.tests.filter(failed).length
+  const failures = run.tests.filter(isFailed).length
   return `
         <li>
           <span class="badge ${run.status}">${LABELS[run.status]}</span>
@@ -64,11 +72,8 @@ const runRow = repoUrl => run => {
 
 export function renderDashboard(runs, repoUrl) {
   const lead = runs.find(run => run.main) ?? runs[0]
-  const failures = lead.tests.filter(failed)
+  const failures = lead.tests.filter(isFailed)
   const passed = lead.tests.filter(t => t.status === 'passed').length
-  // A run can also fail outside its tests, for example by timing out
-  const headline = failures.length ? `${plural(failures.length, 'test')} failing`
-    : lead.status === 'passed' ? 'All tests pass' : 'The run failed'
 
   return `<!doctype html>
 <html lang="en">
@@ -77,7 +82,7 @@ export function renderDashboard(runs, repoUrl) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
-<title>hirbod.site tests: ${headline.toLowerCase()}</title>
+<title>hirbod.site tests: ${headline(lead).toLowerCase()}</title>
 <link rel="icon" href="https://hirbod.site/favicon.ico">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
@@ -163,7 +168,7 @@ export function renderDashboard(runs, repoUrl) {
   <main>
     <section class="lead ${lead.status}">
       <p class="eyebrow">&gt; ${lead.main ? 'main' : escape(lead.branch)}, run ${lead.number}</p>
-      <h1>${headline}</h1>
+      <h1>${headline(lead)}</h1>
       <p>${passed} of ${lead.tests.length} passed in ${seconds(lead.duration)}, ${time(lead.finishedAt)}</p>
       <p class="muted">${escape(lead.title)} · ${source(lead, repoUrl)}</p>
       <a class="button" href="runs/${lead.number}/">Open full report</a>
