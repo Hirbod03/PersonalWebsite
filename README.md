@@ -20,6 +20,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 - CSS Modules with shared design tokens (`src/App.css`)
 - A canvas for the hero's dot field; no UI or animation libraries
 - ESLint
+- Playwright for the tests, with Allure reports
 
 ## Getting started
 
@@ -31,6 +32,23 @@ pnpm dev        # http://localhost:5173
 ```
 
 Other scripts: `pnpm build` (production build to `dist/`), `pnpm preview` (serve that build) and `pnpm lint`.
+
+## Tests
+
+```bash
+pnpm exec playwright install chromium webkit   # first time only
+pnpm test
+```
+
+The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, social cards, resume download, the hero's test runner and PitchViz. GitHub Actions runs it on every pull request and every push to `main`.
+
+`pnpm test:report` runs the tests and opens an [Allure](https://allurereport.org) report of them.
+
+### Test dashboard
+
+Every run on GitHub publishes its report to **[hirbod03.github.io/PersonalWebsite](https://hirbod03.github.io/PersonalWebsite/)**, and the pull request links to it as "Test report". The dashboard shows `main`'s latest results and the last 30 runs. Each test has its steps, timings and history; a failed one also has its error, a screenshot, and a video and trace of the retry.
+
+`scripts/publish-report.js` builds it on the `gh-pages` branch. Don't edit that branch by hand, as each run replaces it.
 
 ## Showing and hiding sections
 
@@ -45,5 +63,7 @@ src/
   common/               theme context
   sections/             one folder per section (Hero, Experience, Projects, Skills, Contact, …)
   pages/PitchViz/       the /pitchviz page
+tests/                  Playwright tests
+scripts/                publishes the test dashboard
 public/                 static files served as-is (favicon, social preview image, project screenshots)
 ```
