@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Pigeon from './Pigeon.jsx';
+import { OPENERS, PLACEHOLDERS, pickOther } from './letterText';
 import styles from './ContactStyles.module.css';
 import { sectionNumber } from '../../sections.config';
 
@@ -8,12 +9,6 @@ const EMPTY = { message: '', name: '', email: '' };
 const HEAVY = 600;           // characters before the pigeon starts to complain
 const MIN_FLIGHT_MS = 2600;  // long enough to watch the take-off
 const TIMEOUT_MS = 20000;
-
-const OPENERS = [
-  { label: 'I have a job for you', text: 'I have a role you might like. It involves ' },
-  { label: 'I found a bug', text: 'I found a bug on your website. Steps to reproduce: ' },
-  { label: 'I just like pigeons', text: 'No agenda. I am mostly here for the pigeon. ' },
-];
 
 const PET_LINES = [
   'Coo.',
@@ -44,6 +39,8 @@ function Contact() {
   const [receipt, setReceipt] = useState(null);
   const [pets, setPets] = useState(0);
   const [petLine, setPetLine] = useState(null);
+  const [placeholder, setPlaceholder] = useState(() => pickOther(PLACEHOLDERS));
+  const lastOpener = useRef({}); // the last text each opener used, by label
   const formRef = useRef(null);
   const messageRef = useRef(null);
   const receiptRef = useRef(null);
@@ -59,7 +56,7 @@ function Contact() {
   ];
   const ready = phase === 'idle' && checks.every(c => c.ok);
   // Openers only ever replace an empty page or another untouched opener
-  const canUseOpener = letter.message === '' || OPENERS.some(o => o.text === letter.message);
+  const canUseOpener = letter.message === '' || OPENERS.some(o => o.texts.includes(letter.message));
 
   // Focus follows the outcome: the receipt, the error, or a fresh page
   useEffect(() => {
@@ -79,8 +76,13 @@ function Contact() {
     if (phase === 'returned') setPhase('idle');
   };
 
-  const applyOpener = text => {
+  const newPlaceholder = () => setPlaceholder(prev => pickOther(PLACEHOLDERS, prev));
+
+  const applyOpener = ({ label, texts }) => {
+    const text = pickOther(texts, lastOpener.current[label]);
+    lastOpener.current[label] = text;
     write({ message: text });
+    newPlaceholder(); // shows if they clear the page
     messageRef.current?.focus();
   };
 
@@ -128,6 +130,7 @@ function Contact() {
   const writeAnother = () => {
     wantsFocus.current = true;
     setPetLine(null);
+    newPlaceholder();
     setPhase('idle');
   };
 
@@ -188,7 +191,7 @@ function Contact() {
                   className={styles.message}
                   name="message"
                   id="message"
-                  placeholder="Write your message here…"
+                  placeholder={placeholder}
                   rows={6}
                   required
                   readOnly={flying}
@@ -198,7 +201,7 @@ function Contact() {
                 <div className={styles.openers} role="group" aria-label="Opening lines">
                   <span>Stuck?</span>
                   {OPENERS.map(o => (
-                    <button key={o.label} type="button" disabled={flying || !canUseOpener} onClick={() => applyOpener(o.text)}>
+                    <button key={o.label} type="button" disabled={flying || !canUseOpener} onClick={() => applyOpener(o)}>
                       {o.label}
                     </button>
                   ))}
