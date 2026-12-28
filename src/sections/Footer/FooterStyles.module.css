@@ -47,9 +47,22 @@
   transform: rotate(180deg);
 }
 
+/* What the site is made of, side by side when there's room. The checks follow below. */
+.architecture {
+  display: grid;
+  gap: 24px 32px;
+  list-style: none;
+  margin: 20px 0 44px;
+  padding: 0;
+}
+
+.architecture .title {
+  margin-bottom: 8px;
+}
+
 .intro {
   max-width: 62ch;
-  margin: 12px 0 28px;
+  margin: 0 0 28px;
   font-size: 16px;
   text-wrap: pretty;
 }
@@ -115,7 +128,23 @@
   color: var(--accent);
 }
 
+.thanks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.thanks svg {
+  flex-shrink: 0;
+}
+
 @media (width >= 800px) {
+  .architecture {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .row {
     grid-template-columns: 280px 1fr;
     gap: 32px;
