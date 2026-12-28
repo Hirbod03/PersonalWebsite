@@ -11,6 +11,7 @@ const Experience = lazy(() => import('./sections/Experience/Experience'))
 const Projects = lazy(() => import('./sections/Projects/Projects'))
 const Skills = lazy(() => import('./sections/Skills/Skills'))
 const Contact = lazy(() => import('./sections/Contact/Contact'))
+const Footer = lazy(() => import('./sections/Footer/Footer'))
 const BackToTopButton = lazy(() => import('./sections/BackToTop/BackToTopButton'))
 
 const SectionPlaceholder = ({ minHeight }) => (
@@ -45,6 +46,9 @@ function App() {
                </Suspense>
             )}
          </main>
+         <Suspense fallback={null}>
+            <Footer />
+         </Suspense>
          <Suspense fallback={null}>
             <BackToTopButton />
          </Suspense>

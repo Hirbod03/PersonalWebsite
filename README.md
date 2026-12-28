@@ -11,6 +11,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 - **Projects**: a featured project (Pulse, a macOS menu bar app) plus two more highlights and a link to the rest of my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form that posts to Formspree.
+- **Footer**: one line, with a "How it's built" list for anyone curious. Its checks are real: they measure the page in the visitor's browser and show `main`'s latest test results. [hirbod.site/#built](https://hirbod.site/#built) opens it directly.
 - **Light and dark themes**, saved per browser.
 - **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link.
 
@@ -40,7 +41,7 @@ pnpm exec playwright install chromium webkit   # first time only
 pnpm test
 ```
 
-The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, social cards, resume download, the hero's test runner and PitchViz. GitHub Actions runs it on every pull request and every push to `main`.
+The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, social cards, resume download, the hero's test runner, the footer's checks and PitchViz. GitHub Actions runs it on every pull request and every push to `main`.
 
 `pnpm test:report` runs the tests and opens an [Allure](https://allurereport.org) report of them.
 
@@ -48,7 +49,7 @@ The Playwright suite in `tests/` runs against the production build in Chromium a
 
 Every run on GitHub publishes its report to **[hirbod03.github.io/PersonalWebsite](https://hirbod03.github.io/PersonalWebsite/)**, and the pull request links to it as "Test report". The pull request also gets a comment from the pigeon, with the results, any failed or flaky tests and the link. Each new run updates it. The dashboard shows `main`'s latest results and the last 30 runs. Each test has its steps, timings and history; a failed one also has its error, a screenshot, and a video and trace of the retry.
 
-`scripts/publish-report.js` builds the dashboard on the `gh-pages` branch. Don't edit that branch by hand, as each run replaces it. `scripts/comment.js` writes the comment, and `scripts/pigeon.js` draws its banner and holds the pigeon's lines.
+`scripts/publish-report.js` builds the dashboard on the `gh-pages` branch, along with the `latest.json` that the site's footer reads. Don't edit that branch by hand, as each run replaces it. `scripts/comment.js` writes the comment, and `scripts/pigeon.js` draws its banner and holds the pigeon's lines.
 
 ## Showing and hiding sections
 
@@ -61,7 +62,7 @@ src/
   App.jsx, App.css      page layout and design tokens
   sections.config.js    turns each section on or off
   common/               theme context
-  sections/             one folder per section (Hero, Experience, Projects, Skills, Contact, …)
+  sections/             one folder per section (Hero, Experience, Projects, Skills, Contact, Footer, …)
   pages/PitchViz/       the /pitchviz page
 tests/                  Playwright tests
 scripts/                publishes the test dashboard
