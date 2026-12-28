@@ -67,6 +67,17 @@
     width: 100%;
 }
 
+/* Stacked above the test window, which is centred, so the intro is too */
+@media (width < 900px) {
+    .intro {
+        align-items: center;
+        text-align: center;
+    }
+    .description {
+        text-wrap: balance;
+    }
+}
+
 @media (width >= 900px) {
     .grid {
         grid-template-columns: 1.1fr 1fr;
