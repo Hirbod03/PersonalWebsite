@@ -4,9 +4,11 @@
 //   runs/<number>/  one report per run, plus run.json with the details the dashboard shows
 //   history.jsonl   main's past results, for the report's history and trend charts
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { renderComment } from './comment.js'
 import { renderDashboard } from './dashboard.js'
 
 const BRANCH = 'gh-pages'
@@ -115,7 +117,7 @@ function publish() {
     )
     // Refused if another run published in the meantime
     run('git', ['push', '--quiet', `--force-with-lease=refs/heads/${BRANCH}:${published}`, 'origin', `${commit}:refs/heads/${BRANCH}`])
-    return current
+    return { current, commit }
   } finally {
     run('git', ['worktree', 'remove', '--force', site])
   }
@@ -132,13 +134,17 @@ function publishWithRetries() {
   }
 }
 
-const { tests, status, duration } = publishWithRetries()
+const { current, commit } = publishWithRetries()
+const { tests, status, duration } = current
 const passed = tests.filter(t => t.status === 'passed').length
 const description = `${passed} of ${tests.length} passed in ${Math.round(duration / 1000)}s`
 console.log(`${description}\n${reportUrl}`)
 
 if (env.GITHUB_OUTPUT) {
-  appendFileSync(env.GITHUB_OUTPUT, `url=${reportUrl}\ndescription=${description}\nsha=${sha}\nstate=${status === 'passed' ? 'success' : 'failure'}\n`)
+  appendFileSync(env.GITHUB_OUTPUT, `url=${reportUrl}\ndescription=${description}\nsha=${sha}\nstate=${status === 'passed' ? 'success' : 'failure'}\npages-commit=${commit}\n`)
+  // It has many lines, so it needs a delimiter that can't appear in it
+  const end = randomUUID()
+  if (pr) appendFileSync(env.GITHUB_OUTPUT, `comment<<${end}\n${renderComment(current, siteUrl)}\n${end}\n`)
 }
 if (env.GITHUB_STEP_SUMMARY) {
   appendFileSync(env.GITHUB_STEP_SUMMARY, `### ${description}\n\n[Open the report](${reportUrl}) · [All runs](${siteUrl})\n`)

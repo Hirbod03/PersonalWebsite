@@ -54,6 +54,9 @@ jobs:
     permissions:
       contents: write # push the report to gh-pages
       statuses: write # link it from the pull request
+    outputs:
+      pages-commit: ${{ steps.report.outputs.pages-commit }}
+      comment: ${{ steps.report.outputs.comment }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -83,3 +86,56 @@ jobs:
           STATE: ${{ steps.report.outputs.state }}
           DESCRIPTION: ${{ steps.report.outputs.description }}
           URL: ${{ steps.report.outputs.url }}
+
+  # Each pull request gets one comment, which every run updates
+  comment:
+    name: Comment on the pull request
+    needs: [playwright, report]
+    # Runs without a report too, or the comment would keep showing an earlier run's results
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      deployments: read # see when the report is live
+    steps:
+      # Usually takes under a minute. Requesting the report itself would make GitHub Pages cache the 404.
+      - name: Wait for the report to go live
+        if: ${{ needs.report.outputs.pages-commit }}
+        continue-on-error: true
+        run: |
+          for _ in {1..24}; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&sha=$COMMIT" --jq '.[0].id // empty')
+            if [ -n "$id" ]; then
+              live=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq 'any(.[]; .state == "success")')
+              if [ "$live" = true ]; then exit 0; fi
+            fi
+            sleep 5
+          done
+          echo "::warning::The report wasn't live after two minutes"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.report.outputs.pages-commit }}
+      - name: Post or update the comment
+        run: |
+          body="$MARKER"$'\n'"${REPORT:-$NO_REPORT}"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq \
+            'map(select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))))[0].id // empty')
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" --silent -f body="$body"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --silent -f body="$body"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          MARKER: <!-- test-report -->
+          REPORT: ${{ needs.report.outputs.comment }}
+          NO_REPORT: |
+            ### 🥚 No test results
+
+            > 🐦 The pigeon came back with nothing.
+
+            The run stopped before it could publish a report, for example because the site didn't build. **[🪵 See the log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
+
+            <sub>📮 Delivered by pigeon · Run ${{ github.run_number }} on ${{ github.event.pull_request.head.sha }}</sub>
