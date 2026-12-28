@@ -11,7 +11,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 - **Projects**: a featured project (Pulse, a macOS menu bar app) plus two more highlights and a link to the rest of my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form that posts to Formspree.
-- **Footer**: page links, LinkedIn, GitHub and the resume, plus a "How it's built" list for anyone curious. The list's checks are real: they measure the page in the visitor's browser and show `main`'s latest test results. [hirbod.site/#built](https://hirbod.site/#built) opens the list directly.
+- **Footer**: one line, with a "How it's built" list for anyone curious. Its checks are real: they measure the page in the visitor's browser and show `main`'s latest test results. [hirbod.site/#built](https://hirbod.site/#built) opens it directly.
 - **Light and dark themes**, saved per browser.
 - **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link.
 
