@@ -17,6 +17,8 @@ jobs:
     name: Playwright
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      results: ${{ steps.results.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -30,9 +32,54 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test
       - uses: actions/upload-artifact@v7
+        id: results
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: allure-results
+          path: allure-results/
           if-no-files-found: ignore
+          overwrite: true
           retention-days: 14
+
+  # Separate from the tests, so that they never run with write access
+  report:
+    name: Publish report
+    needs: playwright
+    # Runs when tests fail too. Pull requests from forks can't publish: their token is read-only.
+    if: >-
+      ${{ !cancelled() && needs.playwright.outputs.results &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the report to gh-pages
+      statuses: write # link it from the pull request
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: allure-results
+          path: allure-results/
+      - name: Publish to GitHub Pages
+        id: report
+        run: node scripts/publish-report.js
+        env:
+          TEST_RESULT: ${{ needs.playwright.result }}
+      - name: Link the report from the commit
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent
+          -f context="Test report" -f state="$STATE" -f description="$DESCRIPTION" -f target_url="$URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.report.outputs.sha }}
+          STATE: ${{ steps.report.outputs.state }}
+          DESCRIPTION: ${{ steps.report.outputs.description }}
+          URL: ${{ steps.report.outputs.url }}

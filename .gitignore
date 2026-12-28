@@ -10,8 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-playwright-report
 test-results
+allure-results
+allure-report
 *.local
 
 # Editor directories and files

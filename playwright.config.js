@@ -10,10 +10,12 @@ export default defineConfig({
   // A retry in CI records a trace. A test that only passes on the retry is reported as flaky.
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
-  reporter: isCI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+  // allure-playwright writes the raw results that `pnpm test:report` and CI turn into a report
+  reporter: [['list'], ['allure-playwright'], ...(isCI ? [['github']] : [])],
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
+    video: 'on-first-retry',
     screenshot: 'only-on-failure',
     // Also makes the hero's test runner finish sooner
     contextOptions: { reducedMotion: 'reduce' },
