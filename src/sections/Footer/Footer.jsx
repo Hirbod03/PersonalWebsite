@@ -11,7 +11,25 @@ const JS_BUDGET_KB = 100;
 
 const source = path => ({ label: path.split('/').pop(), url: `${REPO}/blob/main/${path}` });
 
-const ROWS = [
+const ARCHITECTURE = [
+  {
+    title: 'Structure',
+    note: 'A static React app built with Vite, with no backend and two pages: this one and PitchViz. Each section here is a folder with its own component and CSS module, and one config file turns them on or off.',
+    links: [source('src/main.jsx'), source('src/sections.config.js')],
+  },
+  {
+    title: 'Loading',
+    note: 'The navbar and hero come in the first file. Everything below them is split into smaller files that load right after, so the top of the page never waits for the rest.',
+    links: [source('src/App.jsx')],
+  },
+  {
+    title: 'Publishing',
+    note: 'GitHub Actions tests every pull request while Netlify builds a preview of the whole site. Merging to main puts it live.',
+    links: [{ label: 'pull requests', url: `${REPO}/pulls?q=is%3Apr` }],
+  },
+];
+
+const CHECKS = [
   {
     id: 'layout',
     title: 'Layout',
@@ -37,6 +55,14 @@ const ROWS = [
     links: [{ label: 'dashboard', url: DASHBOARD }, source('.github/workflows/tests.yml')],
   },
 ];
+
+const renderLinks = links => (
+  <p className={styles.links}>
+    {links.map(({ label, url }) => (
+      <a key={url} href={url} target="_blank" rel="noopener noreferrer">{label}</a>
+    ))}
+  </p>
+);
 
 const measurePage = theme => {
   const cutOff = findCutOff().length;
@@ -113,7 +139,7 @@ function Footer() {
     <footer id="built" ref={footerRef} className={styles.footer}>
       <div className="page">
         <div className={styles.bar}>
-          <p>No UI library, and tested on every change.</p>
+          <p>React and plain CSS, tested on every change.</p>
           <h2 className={styles.heading}>
             <button
               type="button"
@@ -131,12 +157,22 @@ function Footer() {
         </div>
 
         <div id="built-list" hidden={!open}>
+          <ul className={styles.architecture}>
+            {ARCHITECTURE.map(({ title, note, links }) => (
+              <li key={title}>
+                <h3 className={styles.title}>{title}</h3>
+                <p className={styles.note}>{note}</p>
+                {renderLinks(links)}
+              </li>
+            ))}
+          </ul>
+
           <p className={styles.intro}>
             The test run at the top of this page is for show. These checks are real: the first three just ran in your
             browser, and run again if you resize the window or switch the theme.
           </p>
           <ul className={styles.rows}>
-            {ROWS.map(({ id, title, note, links }) => {
+            {CHECKS.map(({ id, title, note, links }) => {
               const result = results[id];
               return (
                 <li key={id} className={styles.row}>
@@ -151,11 +187,7 @@ function Footer() {
                   </div>
                   <div>
                     <p className={styles.note}>{note}</p>
-                    <p className={styles.links}>
-                      {links.map(({ label, url }) => (
-                        <a key={url} href={url} target="_blank" rel="noopener noreferrer">{label}</a>
-                      ))}
-                    </p>
+                    {renderLinks(links)}
                   </div>
                 </li>
               );

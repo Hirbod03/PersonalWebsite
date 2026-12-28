@@ -19,7 +19,12 @@ test('how it\'s built is closed until asked for, and every check passes', async 
   })
   await step('Open the list, and it scrolls into view', async () => {
     await toggle(page).click()
-    await expect(row(page, 'Layout')).toBeInViewport()
+    await expect(row(page, 'Structure')).toBeInViewport()
+  })
+  await step('It says what the site is made of', async () => {
+    for (const title of ['Structure', 'Loading', 'Publishing']) {
+      await expect(row(page, title).getByRole('link').first()).toBeVisible()
+    }
   })
   await step('Every check passes', async () => {
     await expect(row(page, 'Layout')).toContainText('0 cut off at 1280px')
@@ -102,7 +107,7 @@ test('a link to #built opens the list and keeps it in view as the page loads', a
   await step('Projects arrives, and the list is still in view', async () => {
     await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeAttached()
     await expect(toggle(page)).toBeInViewport()
-    await expect(row(page, 'Layout')).toBeInViewport()
+    await expect(row(page, 'Structure')).toBeInViewport()
   })
   await step('Scrolling away is left alone', async () => {
     await page.keyboard.press('Home')
