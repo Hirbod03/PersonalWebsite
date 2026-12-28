@@ -17,3 +17,19 @@ test('PitchViz opens from its project card and links back', async ({ page }) => 
     await expect(page.getByRole('button', { name: 'Run the test suite' })).toBeVisible()
   })
 })
+
+test('PitchViz only downloads when it is opened', async ({ page }) => {
+  const downloads = []
+  page.on('request', request => {
+    if (/\/PitchViz-.*\.(js|css)$/.test(request.url())) downloads.push(request.url())
+  })
+  await step('Open the home page, which leaves PitchViz out', async () => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    expect(downloads).toEqual([])
+  })
+  await step('Go straight to PitchViz, and it loads', async () => {
+    await page.goto('/pitchviz')
+    await expect(page.getByRole('heading', { name: 'PitchViz', exact: true })).toBeVisible()
+    expect(downloads).not.toEqual([])
+  })
+})
