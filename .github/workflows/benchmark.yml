@@ -1,0 +1,65 @@
+# Temporary: times different ways to run the suite. Deleted before merging.
+name: Benchmark
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    name: container ${{ matrix.args }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-resolute
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        args:
+          - --workers=4
+          - --project=chromium --workers=4
+          - --project=webkit --workers=2
+          - --project=webkit --workers=3
+          - --project=webkit --workers=4
+          - --project=webkit --workers=6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - run: node --version; nproc; pnpm install --frozen-lockfile
+      - run: pnpm exec playwright test ${{ matrix.args }}
+
+  native:
+    name: native ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            install: --only-shell chromium
+          - browser: webkit
+            install: --with-deps webkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          sudo rm -f /var/lib/man-db/auto-update /etc/apt/apt.conf.d/*needrestart*
+          echo force-unsafe-io | sudo tee /etc/dpkg/dpkg.cfg.d/unsafe-io
+      - run: pnpm exec playwright install ${{ matrix.install }}
+      - run: pnpm exec playwright test --project=${{ matrix.browser }} --workers=4
