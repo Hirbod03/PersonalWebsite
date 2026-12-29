@@ -92,9 +92,11 @@ test('the test suite row still links to the dashboard without a result', async (
 })
 
 test('a link to #built opens the list and keeps it in view as the page loads', async ({ page }) => {
-  await step('Open hirbod.site/#built on a phone, with Projects slow to load', async () => {
+  let sendProjects
+  const held = new Promise(resolve => { sendProjects = resolve })
+  await step('Open hirbod.site/#built on a phone, with Projects held back', async () => {
     await page.route('**/assets/Projects-*.js', async route => {
-      await new Promise(resolve => setTimeout(resolve, 800))
+      await held
       await route.continue()
     })
     await page.setViewportSize({ width: 390, height: 800 })
@@ -105,6 +107,7 @@ test('a link to #built opens the list and keeps it in view as the page loads', a
     await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toHaveCount(0)
   })
   await step('Projects arrives, and the list is still in view', async () => {
+    sendProjects()
     await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeAttached()
     await expect(toggle(page)).toBeInViewport()
     await expect(row(page, 'Structure')).toBeInViewport()
