@@ -114,6 +114,8 @@ test('a link to #built opens the list and keeps it in view as the page loads', a
     await expect(row(page, 'Structure')).toBeInViewport()
   })
   await step('Scrolling away is left alone', async () => {
+    // The browser may go to the link once more when loading ends
+    await page.waitForLoadState('load')
     await page.keyboard.press('Home')
     await expect(toggle(page)).not.toBeInViewport()
     await page.setViewportSize({ width: 420, height: 800 })
