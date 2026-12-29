@@ -44,6 +44,8 @@ pnpm test
 
 The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, accessibility (with [axe](https://github.com/dequelabs/axe-core)), social cards, resume download, the hero's test runner, the footer's checks, PitchViz, link previews, and what happens when a file fails to load. GitHub Actions runs it on every pull request and every push to `main`.
 
+There, Chromium gets one machine and WebKit, which is slower, two. They start from Playwright's own image, which already has the browsers. When you update `@playwright/test`, change the image's version in `.github/workflows/tests.yml` to match.
+
 `pnpm test:report` runs the tests and opens an [Allure](https://allurereport.org) report of them.
 
 ### Test dashboard
