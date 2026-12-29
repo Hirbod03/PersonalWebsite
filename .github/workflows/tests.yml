@@ -39,7 +39,7 @@ jobs:
         with:
           version: 9
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test ${{ matrix.args }}
+      - run: pnpm exec playwright test ${{ matrix.args }}
       - uses: actions/upload-artifact@v7
         id: results
         if: ${{ !cancelled() }}
