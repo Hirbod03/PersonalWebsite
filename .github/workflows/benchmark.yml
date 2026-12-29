@@ -27,7 +27,7 @@ jobs:
           - name: pixels 2 of 2
             run: pnpm exec playwright test -c bench.config.js --shard=2/2; pnpm exec playwright test --project=webkit --shard=2/2
           - name: race
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=25 footer.spec.js -g "link to #built"
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=25 footer.spec.js -g "link to .built"
           - name: stability
             run: pnpm exec playwright test --project=webkit --retries=0
     steps:
