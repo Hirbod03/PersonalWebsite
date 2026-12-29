@@ -22,44 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: pixels 1 of 2
-            run: pnpm exec playwright test --project=webkit --shard=1/2; pnpm exec playwright test -c bench.config.js --shard=1/2
-          - name: pixels 2 of 2
-            run: pnpm exec playwright test -c bench.config.js --shard=2/2; pnpm exec playwright test --project=webkit --shard=2/2
-          - name: race
+          - name: race A
             run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=25 footer.spec.js -g "link to .built"
-          - name: stability
-            run: pnpm exec playwright test --project=webkit --retries=0
+          - name: race B
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=25 footer.spec.js -g "link to .built"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
           version: 9
       - run: pnpm install --frozen-lockfile
-      - run: |
-          cat > bench.config.js <<'END'
-          import base from './playwright.config.js'
-          const webkit = base.projects.find(p => p.name === 'webkit')
-          export default { ...base, projects: [{ ...webkit, use: { ...webkit.use, deviceScaleFactor: 1 } }] }
-          END
       - run: ${{ matrix.run }}
-
-  # Does a job's output survive when the last of its machines to finish doesn't set it?
-  output:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        wait: [0, 10]
-    outputs:
-      results: ${{ steps.results.outputs.value }}
-    steps:
-      - run: sleep ${{ matrix.wait }}; [ ${{ matrix.wait }} = 0 ]
-      - id: results
-        run: echo value=set >> "$GITHUB_OUTPUT"
-  output-check:
-    needs: output
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "output is '${{ needs.output.outputs.results }}', result is '${{ needs.output.result }}'"
