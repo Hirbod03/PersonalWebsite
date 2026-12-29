@@ -9,7 +9,7 @@ export default defineConfig({
   forbidOnly: isCI,
   // A retry in CI records a trace. A test that only passes on the retry is reported as flaky.
   retries: isCI ? 1 : 0,
-  workers: isCI ? 2 : undefined,
+  workers: isCI ? '100%' : undefined,
   // allure-playwright writes the raw results that `pnpm test:report` and CI turn into a report
   reporter: [['list'], ['allure-playwright'], ...(isCI ? [['github']] : [])],
   use: {
