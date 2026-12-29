@@ -26,7 +26,7 @@ const Network = () => (
             ))}
             {NODES.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}
         </svg>
-        <img src="/assets/hero.webp" alt="" width="800" height="800" decoding="async" />
+        <img src="/assets/hero.webp" alt="" width="320" height="320" decoding="async" />
     </div>
 )
 

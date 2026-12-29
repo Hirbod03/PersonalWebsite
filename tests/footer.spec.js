@@ -68,7 +68,7 @@ test('the checks fail when the page is broken', async ({ page }) => {
     await expect(row(page, 'Test suite').getByRole('img', { name: 'Failed:' })).toBeVisible()
   })
   await step('Make a heading too wide and the body text too pale, then resize', async () => {
-    await page.addStyleTag({ content: 'body { --muted: #c0c0c0 } #projects h1 { min-width: 3000px }' })
+    await page.addStyleTag({ content: 'body { --muted: #c0c0c0 } #projects h2 { min-width: 3000px }' })
     await page.setViewportSize({ width: 1000, height: 900 })
   })
   await step('Both checks notice', async () => {
@@ -92,26 +92,34 @@ test('the test suite row still links to the dashboard without a result', async (
 })
 
 test('a link to #built opens the list and keeps it in view as the page loads', async ({ page }) => {
-  await step('Open hirbod.site/#built on a phone, with Projects slow to load', async () => {
+  let sendProjects
+  const held = new Promise(resolve => { sendProjects = resolve })
+  await step('Open hirbod.site/#built on a phone, with Projects held back', async () => {
     await page.route('**/assets/Projects-*.js', async route => {
-      await new Promise(resolve => setTimeout(resolve, 800))
+      await held
       await route.continue()
     })
     await page.setViewportSize({ width: 390, height: 800 })
-    await page.goto('/#built')
+    // WebKit's load event sometimes waits for Projects too, and would never come
+    await page.goto('/#built', { waitUntil: 'commit' })
   })
   await step('The list is open before Projects arrives', async () => {
     await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toHaveCount(0)
   })
   await step('Projects arrives, and the list is still in view', async () => {
+    sendProjects()
     await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeAttached()
     await expect(toggle(page)).toBeInViewport()
     await expect(row(page, 'Structure')).toBeInViewport()
   })
   await step('Scrolling away is left alone', async () => {
-    await page.keyboard.press('Home')
-    await expect(toggle(page)).not.toBeInViewport()
+    // WebKit can drop a scroll that starts while the page is still settling, so press again if it does.
+    // Waits for the top, as a scroll that is still going would hide the page being pulled back.
+    await expect(async () => {
+      await page.keyboard.press('Home')
+      await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 2000 }).toBe(0)
+    }).toPass()
     await page.setViewportSize({ width: 420, height: 800 })
     await expect(row(page, 'Layout')).toContainText('at 420px')
     await expect(toggle(page)).not.toBeInViewport()

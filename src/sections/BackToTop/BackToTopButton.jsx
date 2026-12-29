@@ -29,17 +29,17 @@ const BackToTopButton = () => {
         };
     }, []);
 
-    // Scroll smoothly to the top of the page
+    // App.css makes this smooth, unless the visitor prefers reduced motion
     const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
+        window.scrollTo({ top: 0 });
+        // This button is about to disappear, so move the keyboard's place on the page up as well
+        document.getElementById('main')?.focus({ preventScroll: true });
     };
 
     return (
         // Button is shown or hidden based on showButton state
         <button
+            type="button"
             className={`${styles['back-to-top']} ${showButton ? styles.show : ''}`}
             onClick={scrollToTop}
             aria-label="Back to top"

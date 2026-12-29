@@ -14,7 +14,7 @@ function Skills() {
       <div className="page">
         <div className="sectionHead">
           <span className="sectionIndex">{sectionNumber('skills')}</span>
-          <h1 className="sectionTitle">Skills</h1>
+          <h2 className="sectionTitle">Skills</h2>
           <span className="sectionRule" aria-hidden="true" />
         </div>
         <div className={styles.groups}>

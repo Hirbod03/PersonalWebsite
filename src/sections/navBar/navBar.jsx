@@ -23,10 +23,18 @@ const MoonIcon = () => (
 const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
+  const [currentId, setCurrentId] = useState(null);
   const [tintKey, setTintKey] = useState(theme);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      // The last section to have reached the upper part of the window. They load at different times, so
+      // some may not be there yet.
+      const reached = enabledSections.filter(({ id }) =>
+        document.getElementById(id)?.getBoundingClientRect().top <= window.innerHeight * 0.4);
+      setCurrentId(reached.at(-1)?.id ?? null);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -45,13 +53,15 @@ const Navbar = () => {
       {isIOSWebApp && <div key={tintKey} className={styles.statusBarTint} aria-hidden="true" />}
       <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`} aria-label="Main navigation">
         <div className={styles.inner}>
-          <a href={isEnabled('hero') ? '#hero' : '#top'} className={styles.brand} aria-label="Hirbod Hosseini, back to top">
+          <a href={isEnabled('hero') ? '#hero' : '#top'} className={styles.brand} aria-label="HH, back to top">
             HH
           </a>
           <ul className={styles.navList}>
             {enabledSections.map(section => (
               <li key={section.id}>
-                <a href={`#${section.id}`}>{section.label}</a>
+                <a href={`#${section.id}`} aria-current={section.id === currentId ? 'location' : undefined}>
+                  {section.label}
+                </a>
               </li>
             ))}
           </ul>

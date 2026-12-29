@@ -136,7 +136,7 @@ function Contact() {
       <div className="page">
         <div className="sectionHead">
           <span className="sectionIndex">{sectionNumber('contact')}</span>
-          <h1 className="sectionTitle">Send a pigeon</h1>
+          <h2 className="sectionTitle">Send a pigeon</h2>
           <span className="sectionRule" aria-hidden="true" />
         </div>
         <p className={styles.intro}>
@@ -159,13 +159,13 @@ function Contact() {
 
           <div className={styles.letter}>
             <div className={styles.stamp} aria-hidden="true">
-              <img src="/assets/hero.webp" alt="" width="800" height="800" loading="lazy" decoding="async" />
+              <img src="/assets/hero.webp" alt="" width="320" height="320" loading="lazy" decoding="async" />
               {phase === 'delivered' && <span className={styles.postmark}>Flown</span>}
             </div>
 
             {phase === 'delivered' ? (
               <div className={styles.receipt}>
-                <h2 ref={receiptRef} tabIndex={-1}>It landed, {receipt.name}.</h2>
+                <h3 ref={receiptRef} tabIndex={-1}>It landed, {receipt.name}.</h3>
                 <p>
                   Your letter is in my inbox. When I write back, it will go
                   to <b>{receipt.email}</b> by ordinary email, because the pigeon is on a break.

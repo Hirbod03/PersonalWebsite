@@ -13,29 +13,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Each browser runs on its own machine. WebKit is limited by the processor, so it gets two.
   playwright:
-    name: Playwright
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: chromium, name: Chromium, args: --project=chromium }
+          - { id: webkit-1, name: WebKit (1 of 2), args: --project=webkit --shard=1/2 }
+          - { id: webkit-2, name: WebKit (2 of 2), args: --project=webkit --shard=2/2 }
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Comes with the browsers and the system packages they need. Installing those here took from 30 seconds
+    # to 7 minutes. The version has to match @playwright/test in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-resolute
+      options: --ipc=host
+    timeout-minutes: 10
     outputs:
+      # Set if any of the machines has results
       results: ${{ steps.results.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
           version: 9
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test
+      - run: pnpm exec playwright test ${{ matrix.args }}
       - uses: actions/upload-artifact@v7
         id: results
         if: ${{ !cancelled() }}
         with:
-          name: allure-results
+          name: allure-results-${{ matrix.id }}
           path: allure-results/
           if-no-files-found: ignore
           overwrite: true
@@ -69,8 +78,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8
         with:
-          name: allure-results
+          pattern: allure-results-*
           path: allure-results/
+          merge-multiple: true
       - name: Publish to GitHub Pages
         id: report
         run: node scripts/publish-report.js

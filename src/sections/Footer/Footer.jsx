@@ -40,7 +40,7 @@ const CHECKS = [
   {
     id: 'themes',
     title: 'Themes',
-    note: `Light and dark are two sets of CSS variables. A small script applies your choice before the first paint, so there is no flash. Body and green text has to stay above ${MIN_CONTRAST}:1.`,
+    note: `Light and dark are two sets of CSS variables. A small script applies your choice, or your device's, before the first paint, so there is no flash. Body and green text has to stay above ${MIN_CONTRAST}:1.`,
     links: [source('src/App.css'), source('index.html')],
   },
   {
@@ -87,23 +87,6 @@ function Footer() {
   useEffect(() => {
     if (open) footerRef.current.scrollIntoView();
   }, [open]);
-
-  // For a visitor arriving on #built, the sections above can still be loading and push the list back
-  // down. Keep it in view until they do something themselves.
-  useEffect(() => {
-    if (window.location.hash !== HASH) return;
-    const listeners = new AbortController();
-    const observer = new ResizeObserver(() => footerRef.current.scrollIntoView({ behavior: 'instant' }));
-    const stop = () => {
-      observer.disconnect();
-      listeners.abort();
-    };
-    observer.observe(document.body);
-    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-      window.addEventListener(type, stop, { passive: true, signal: listeners.signal });
-    }
-    return stop;
-  }, []);
 
   // Watches the page rather than the window: after a resize, the old layout can last a few more frames.
   // Starts over when the theme changes, and measures once the new one has been applied.

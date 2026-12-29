@@ -153,9 +153,10 @@ function TestRunner({ onPass }) {
         <button
           type="button"
           className={`${styles.keycap} ${phase === 'idle' ? styles.invite : ''}`}
-          onClick={run}
-          disabled={phase === 'running'}
-          aria-label={phase === 'done' ? 'Run the test suite again' : 'Run the test suite'}
+          onClick={phase === 'running' ? undefined : run}
+          // Not `disabled`, which would drop keyboard focus in the middle of a run
+          aria-disabled={phase === 'running'}
+          aria-label={phase === 'done' ? 'Run the test suite again' : 'Press to run the test suite'}
         >
           <span className={styles.keycapTop}>{phase === 'done' ? 'again' : 'press'}</span>
         </button>

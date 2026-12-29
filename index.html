@@ -11,7 +11,7 @@
     <link rel="canonical" href="https://hirbod.site/" />
 
     <!-- SEO -->
-    <meta name="description" content="Hirbod Hosseini is a mobile Quality Engineer in Toronto. Experience, projects, skills, resume and contact." />
+    <meta name="description" content="Hirbod Hosseini is a mobile Quality Engineer in Toronto. Experience, projects and resume." />
     <meta name="author" content="Hirbod Hosseini" />
 
     <!-- Open Graph -->
@@ -19,17 +19,17 @@
     <meta property="og:site_name" content="Hirbod Hosseini" />
     <meta property="og:url" content="https://hirbod.site/" />
     <meta property="og:title" content="Hirbod | Quality Engineer" />
-    <meta property="og:description" content="Mobile Quality Engineer and developer in Toronto. Experience, projects, skills and resume." />
-    <meta property="og:image" content="https://hirbod.site/assets/hero.png" />
-    <meta property="og:image:width" content="800" />
-    <meta property="og:image:height" content="800" />
-    <meta property="og:image:alt" content="Portrait of Hirbod Hosseini" />
+    <meta property="og:description" content="Mobile Quality Engineer and developer in Toronto. Experience, projects and resume." />
+    <meta property="og:image" content="https://hirbod.site/assets/social-home.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hirbod Hosseini, Quality Engineer, beside a passing test run" />
 
     <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Hirbod | Quality Engineer" />
-    <meta name="twitter:description" content="Mobile Quality Engineer and developer in Toronto. Experience, projects, skills and resume." />
-    <meta name="twitter:image" content="https://hirbod.site/assets/hero.png" />
+    <meta name="twitter:description" content="Mobile Quality Engineer and developer in Toronto. Experience, projects and resume." />
+    <meta name="twitter:image" content="https://hirbod.site/assets/social-home.png" />
 
     <!-- Browser chrome colours match the site's light and dark backgrounds -->
     <meta name="color-scheme" content="light dark" />
@@ -46,15 +46,22 @@
 
   </head>
   <body>
-    <!-- Apply the saved theme before first paint to avoid a light/dark flash -->
+    <!-- Apply the theme before first paint to avoid a light/dark flash: the saved one, or else the device's -->
     <script>
-      try {
-        var t = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
-        document.body.setAttribute('data-theme', t);
-        document.documentElement.style.colorScheme = t;
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0c0d0f' : '#f5f4ef');
-      } catch (e) {}
+      var t;
+      try { t = localStorage.getItem('theme'); } catch (e) { /* storage unavailable */ }
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.body.setAttribute('data-theme', t);
+      document.documentElement.style.colorScheme = t;
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0c0d0f' : '#f5f4ef');
     </script>
+    <noscript>
+      <p style="max-width: 36em; margin: 20vh auto; padding: 0 20px; font: 18px/1.6 system-ui, sans-serif">
+        This site needs JavaScript. Without it, you can still find Hirbod Hosseini on
+        <a href="https://www.linkedin.com/in/hirbod03/">LinkedIn</a> and
+        <a href="https://github.com/Hirbod03">GitHub</a>.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

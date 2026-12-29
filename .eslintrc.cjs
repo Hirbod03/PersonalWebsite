@@ -16,9 +16,13 @@ module.exports = {
   ],
   rules: {
     'react/jsx-no-target-blank': 'off',
+    // The project doesn't use prop types
+    'react/prop-types': 'off',
+    // React 18 only passes this one through in lower case
+    'react/no-unknown-property': ['error', { ignore: ['fetchpriority'] }],
     'react-refresh/only-export-components': [
       'warn',
-      { allowConstantExport: true },
+      { allowConstantExport: true, allowExportNames: ['useTheme'] },
     ],
   },
 }
