@@ -100,7 +100,8 @@ test('a link to #built opens the list and keeps it in view as the page loads', a
       await route.continue()
     })
     await page.setViewportSize({ width: 390, height: 800 })
-    await page.goto('/#built')
+    // WebKit's load event sometimes waits for Projects too, and would never come
+    await page.goto('/#built', { waitUntil: 'commit' })
   })
   await step('The list is open before Projects arrives', async () => {
     await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true')
