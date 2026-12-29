@@ -23,13 +23,47 @@ jobs:
       matrix:
         include:
           - name: race A
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=25 footer.spec.js -g "link to .built"
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
           - name: race B
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=25 footer.spec.js -g "link to .built"
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
+          - name: race C
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
+          - name: race D
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
+          - name: probe
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=3 zz-probe
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
           version: 9
       - run: pnpm install --frozen-lockfile
+      - if: ${{ matrix.name == 'probe' }}
+        run: |
+          cat > tests/zz-probe.spec.js <<'END'
+          import { test } from '@playwright/test'
+          // Does the browser itself jump back to the hash when loading ends, after the visitor has scrolled away?
+          const HTML = '<!doctype html><body style="margin:0"><div style="height:3000px"><img src="/held.png"></div><p id="built" style="height:900px">target</p>'
+          for (const [name, path] of [['plain page', '/plain.html#built'], ['site', '/#built']]) {
+            test(`probe ${name}`, async ({ page, browserName }) => {
+              let release
+              const held = new Promise(resolve => { release = resolve })
+              await page.route('**/plain.html', r => r.fulfill({ contentType: 'text/html', body: HTML }))
+              await page.route(/held\.png|hero\.webp/, async r => { await held; await r.fulfill({ contentType: 'image/png', body: '' }) })
+              await page.route('**/latest.json', r => r.fulfill({ json: { status: 'passed', passed: 1, total: 1 } }))
+              await page.setViewportSize({ width: 390, height: 800 })
+              await page.goto(path, { waitUntil: 'commit' })
+              await page.waitForTimeout(1500)
+              const y = () => page.evaluate(() => [Math.round(scrollY), document.readyState])
+              const start = await y()
+              await page.keyboard.press('Home')
+              await page.waitForTimeout(500)
+              const afterHome = await y()
+              release()
+              await page.waitForLoadState('load')
+              await page.waitForTimeout(700)
+              console.log(`PROBE ${browserName} ${name}: start ${start} | after Home ${afterHome} | after load ${await y()}`)
+            })
+          }
+          END
       - run: ${{ matrix.run }}
