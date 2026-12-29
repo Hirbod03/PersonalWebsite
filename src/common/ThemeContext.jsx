@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useEffect, useState} from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 // Create a context for the theme
 const ThemeContext = createContext()
@@ -8,24 +8,23 @@ export const useTheme = () => useContext(ThemeContext);
 
 // ThemeProvider component to wrap the app and provide theme state
 export const ThemeProvider = ({children}) => {
-    // Initialize theme state from localStorage or default to 'light'
-    const [theme, setTheme] = useState(
-        () => localStorage.getItem('theme') || 'light'
-    )
+    // The script in index.html has already picked the theme: the saved one, or else the device's
+    const [theme, setTheme] = useState(() => document.body.dataset.theme)
 
-    // Update the document body attribute and localStorage when theme changes
+    // Update the document when the theme changes
     useEffect(() => {
         document.body.setAttribute('data-theme', theme)
         document.documentElement.style.colorScheme = theme
         // Keep the mobile browser chrome in step with the page background
         document.querySelector('meta[name="theme-color"]')
             ?.setAttribute('content', theme === 'dark' ? '#0c0d0f' : '#f5f4ef')
-        localStorage.setItem('theme', theme)
     }, [theme])
 
-    // Function to toggle between light and dark themes
+    // Switch between light and dark. Only saved here, so the site follows the device until someone chooses.
     const toggleTheme = () => {
-        setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'))
+        const next = theme === 'light' ? 'dark' : 'light'
+        setTheme(next)
+        try { localStorage.setItem('theme', next) } catch { /* storage unavailable */ }
     }
 
     // Provide the theme and toggle function to children

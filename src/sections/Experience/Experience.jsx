@@ -56,7 +56,7 @@ const Experience = () => {
       <div className="page">
         <div className="sectionHead">
           <span className="sectionIndex">{sectionNumber('experience')}</span>
-          <h1 className="sectionTitle">Experience</h1>
+          <h2 className="sectionTitle">Experience</h2>
           <span className="sectionRule" aria-hidden="true" />
         </div>
         <div className={styles.list}>

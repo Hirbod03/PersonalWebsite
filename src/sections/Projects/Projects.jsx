@@ -59,7 +59,7 @@ function Projects() {
       <div className="page">
         <div className="sectionHead">
           <span className="sectionIndex">{sectionNumber('projects')}</span>
-          <h1 className="sectionTitle">Projects</h1>
+          <h2 className="sectionTitle">Projects</h2>
           <span className="sectionRule" aria-hidden="true" />
         </div>
 
@@ -75,10 +75,10 @@ function Projects() {
               {featured.tags.map(tag => <li key={tag}>{tag}</li>)}
             </ul>
             <div className={styles.featuredActions}>
-              <a className="btn btnPrimary" href={featured.release} target="_blank" rel="noopener noreferrer">
+              <a className="btn btnPrimary" href={featured.release} target="_blank" rel="noopener noreferrer" aria-label={`Download ${featured.name}`}>
                 Download
               </a>
-              <a className="btn btnGhost" href={featured.repo} target="_blank" rel="noopener noreferrer">
+              <a className="btn btnGhost" href={featured.repo} target="_blank" rel="noopener noreferrer" aria-label={`Source code for ${featured.name}`}>
                 Source <ArrowIcon />
               </a>
             </div>
@@ -99,13 +99,7 @@ function Projects() {
           {projects.map(project => {
             const external = !project.live;
             return (
-              <a
-                key={project.name}
-                className={styles.card}
-                href={project.link}
-                {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-                aria-label={`${project.name}${project.live ? ' (live demo)' : ' on GitHub'}`}
-              >
+              <article key={project.name} className={styles.card}>
                 <div className={styles.cardTop}>
                   <span className={styles.language}>
                     <span className={styles.langDot} data-lang={project.language} />
@@ -114,12 +108,23 @@ function Projects() {
                   {project.live && <span className={styles.live}>Live</span>}
                   <span className={styles.arrow}><ArrowIcon /></span>
                 </div>
-                <h3 className={styles.cardTitle}>{project.name}</h3>
+                {/* The link covers the whole card, but only the name is inside it. A label on a link that
+                    wrapped the card would hide the description from screen readers. */}
+                <h3 className={styles.cardTitle}>
+                  <a
+                    className={styles.cardLink}
+                    href={project.link}
+                    {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+                    aria-label={`${project.name}${project.live ? ' (live demo)' : ' on GitHub'}`}
+                  >
+                    {project.name}
+                  </a>
+                </h3>
                 <p className={styles.cardDesc}>{project.description}</p>
-                <ul className={styles.tags}>
+                <ul className={styles.tags} aria-label="Built with">
                   {project.tags.map(tag => <li key={tag}>{tag}</li>)}
                 </ul>
-              </a>
+              </article>
             );
           })}
 

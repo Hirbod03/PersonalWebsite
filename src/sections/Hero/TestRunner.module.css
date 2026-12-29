@@ -98,7 +98,7 @@
 }
 
 .type {
-  color: #8a63d2;
+  color: #7f56cc;
 }
 
 [data-theme="dark"] .type {
@@ -140,7 +140,6 @@
 .ms {
   font-size: 11px;
   color: var(--muted);
-  opacity: 0.8;
 }
 
 .note {
@@ -150,10 +149,7 @@
   color: var(--muted);
 }
 
-/* Row states */
-.idle {
-  opacity: 0.55;
-}
+/* Row states. Rows that haven't run stay in the list's muted colour. */
 
 .running .icon {
   display: inline-block;
@@ -184,7 +180,7 @@
 
 .retry .icon {
   display: inline-block;
-  color: #d9a01a;
+  color: var(--warn);
   animation: spin 0.8s linear infinite;
 }
 
@@ -226,7 +222,7 @@
 }
 
 .flakyText {
-  color: #d9a01a;
+  color: var(--warn);
 }
 
 /* ---------- The button ---------- */
@@ -282,11 +278,11 @@
   box-shadow: 0 4px 8px -4px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.keycap:disabled {
+.keycap[aria-disabled='true'] {
   cursor: progress;
 }
 
-.keycap:disabled .keycapTop {
+.keycap[aria-disabled='true'] .keycapTop {
   transform: translateY(-2px);
   filter: saturate(0.6);
 }

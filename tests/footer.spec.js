@@ -68,7 +68,7 @@ test('the checks fail when the page is broken', async ({ page }) => {
     await expect(row(page, 'Test suite').getByRole('img', { name: 'Failed:' })).toBeVisible()
   })
   await step('Make a heading too wide and the body text too pale, then resize', async () => {
-    await page.addStyleTag({ content: 'body { --muted: #c0c0c0 } #projects h1 { min-width: 3000px }' })
+    await page.addStyleTag({ content: 'body { --muted: #c0c0c0 } #projects h2 { min-width: 3000px }' })
     await page.setViewportSize({ width: 1000, height: 900 })
   })
   await step('Both checks notice', async () => {

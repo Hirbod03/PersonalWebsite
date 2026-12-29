@@ -1,6 +1,10 @@
-import { Suspense, lazy } from 'react'
+import { lazy } from 'react'
 import './App.css'
-import { isEnabled } from './sections.config'
+import LoadBoundary from './common/LoadBoundary.jsx'
+import LoadError from './common/LoadError.jsx'
+import useHashTarget from './common/useHashTarget.js'
+import useTitle from './common/useTitle.js'
+import { enabledSections, isEnabled } from './sections.config'
 
 // Eager components (above the fold)
 import Navbar from './sections/navBar/navBar'
@@ -18,40 +22,39 @@ const SectionPlaceholder = ({ minHeight }) => (
    <div style={{ minHeight, width: '100%' }} aria-hidden="true" />
 )
 
+// Renders nothing if the section is turned off in sections.config.js
+const LazySection = ({ id, minHeight, children }) => {
+   const section = enabledSections.find(s => s.id === id)
+   if (!section) return null
+   return (
+      <LoadBoundary
+         loading={<SectionPlaceholder minHeight={minHeight} />}
+         failed={<section id={id} className="section"><LoadError name={section.label} /></section>}
+      >
+         {children}
+      </LoadBoundary>
+   )
+}
+
 function App() {
+   useTitle('Hirbod | Quality Engineer')
+   useHashTarget()
+
    return (
       <>
+         <a href="#main" className="skipLink">Skip to content</a>
          <Navbar />
-         <main aria-label="Main content">
+         {/* Focusable from code, for the skip link and the back to top button */}
+         <main id="main" tabIndex={-1} aria-label="Main content">
             {/* Each section component renders its own <section id="..."> */}
             {isEnabled('hero') && <Hero />}
-            {isEnabled('experience') && (
-               <Suspense fallback={<SectionPlaceholder minHeight="520px" />}>
-                  <Experience />
-               </Suspense>
-            )}
-            {isEnabled('projects') && (
-               <Suspense fallback={<SectionPlaceholder minHeight="900px" />}>
-                  <Projects />
-               </Suspense>
-            )}
-            {isEnabled('skills') && (
-               <Suspense fallback={<SectionPlaceholder minHeight="320px" />}>
-                  <Skills />
-               </Suspense>
-            )}
-            {isEnabled('contact') && (
-               <Suspense fallback={<SectionPlaceholder minHeight="480px" />}>
-                  <Contact />
-               </Suspense>
-            )}
+            <LazySection id="experience" minHeight="520px"><Experience /></LazySection>
+            <LazySection id="projects" minHeight="900px"><Projects /></LazySection>
+            <LazySection id="skills" minHeight="320px"><Skills /></LazySection>
+            <LazySection id="contact" minHeight="480px"><Contact /></LazySection>
          </main>
-         <Suspense fallback={null}>
-            <Footer />
-         </Suspense>
-         <Suspense fallback={null}>
-            <BackToTopButton />
-         </Suspense>
+         <LoadBoundary><Footer /></LoadBoundary>
+         <LoadBoundary><BackToTopButton /></LoadBoundary>
       </>
    )
 }

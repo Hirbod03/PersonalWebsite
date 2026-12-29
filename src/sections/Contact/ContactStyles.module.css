@@ -252,14 +252,14 @@
   justify-items: start;
 }
 
-.receipt h2 {
+.receipt h3 {
   scroll-margin-top: calc(var(--nav-h) + 48px);
   padding: 14px 146px 14px 0;
   font-size: clamp(26px, 3.4vw, 36px);
   overflow-wrap: anywhere;
 }
 
-.receipt h2:focus {
+.receipt h3:focus {
   outline: none;
 }
 

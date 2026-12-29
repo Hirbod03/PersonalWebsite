@@ -1,1 +1,5 @@
-/*  /index.html  200
+# PitchViz has its own HTML, made by vite.config.js
+/pitchviz  /pitchviz.html  200
+
+# Any other address that isn't a file is a 404. The app still loads, and shows src/pages/NotFound.
+/*  /index.html  404

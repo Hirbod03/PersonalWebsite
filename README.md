@@ -12,8 +12,9 @@ Live at **[hirbod.site](https://hirbod.site)**
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form that posts to Formspree.
 - **Footer**: one line, with a "How it's built" section for anyone curious. It covers the site's structure, loading and publishing, then a list of checks. The checks are real: they measure the page in the visitor's browser and show `main`'s latest test results. [hirbod.site/#built](https://hirbod.site/#built) opens it directly.
-- **Light and dark themes**, saved per browser.
-- **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link.
+- **Light and dark themes**, matching the device until you pick one, then saved per browser.
+- **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link. It has its own title and image in link previews.
+- **A 404 page** for any other address, written like a failed test run.
 
 ## Built with
 
@@ -41,7 +42,7 @@ pnpm exec playwright install chromium webkit   # first time only
 pnpm test
 ```
 
-The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, social cards, resume download, the hero's test runner, the footer's checks and PitchViz. GitHub Actions runs it on every pull request and every push to `main`.
+The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, accessibility (with [axe](https://github.com/dequelabs/axe-core)), social cards, resume download, the hero's test runner, the footer's checks, PitchViz, link previews, and what happens when a file fails to load. GitHub Actions runs it on every pull request and every push to `main`.
 
 `pnpm test:report` runs the tests and opens an [Allure](https://allurereport.org) report of them.
 
@@ -61,10 +62,11 @@ Set `enabled` to `true` or `false` for any section in `src/sections.config.js`. 
 src/
   App.jsx, App.css      page layout and design tokens
   sections.config.js    turns each section on or off
-  common/               theme context
+  common/               theme context, plus helpers for loading, titles and links to sections
   sections/             one folder per section (Hero, Experience, Projects, Skills, Contact, Footer, …)
-  pages/PitchViz/       the /pitchviz page
+  pages/                the /pitchviz page and the 404 page
 tests/                  Playwright tests
 scripts/                publishes the test dashboard
-public/                 static files served as-is (favicon, social preview image, project screenshots)
+public/                 static files served as-is (favicon, link preview images, project screenshots, Netlify's redirects)
+vite.config.js          builds the site, and gives /pitchviz its own HTML for link previews
 ```

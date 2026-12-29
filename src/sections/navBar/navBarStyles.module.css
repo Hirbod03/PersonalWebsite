@@ -77,9 +77,19 @@
   transition: color 0.2s, background-color 0.2s;
 }
 
-.navList a:hover {
+.navList a:hover,
+.navList a[aria-current] {
   color: var(--text);
+}
+
+.navList a:hover {
   background: var(--surface-2);
+}
+
+/* The section on screen */
+.navList a[aria-current] {
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 7px;
 }
 
 .themeToggle {

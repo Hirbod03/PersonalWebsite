@@ -23,23 +23,23 @@ function Hero() {
                             className={styles.avatar}
                             src="/assets/hero.png"
                             alt="Profile image of Hirbod Hosseini"
-                            width="800"
-                            height="800"
+                            width="320"
+                            height="320"
                             fetchpriority="high"
                             decoding="async"
                         />
                     </picture>
 
                     <h1 className={styles.name}>Hirbod<br />Hosseini</h1>
-                    <h2 className={styles.tagline}>
+                    <p className={styles.tagline}>
                         <span aria-hidden="true">&gt;</span> Quality Engineer
-                    </h2>
+                    </p>
                     <p className={styles.description}>
                         Mobile Quality Engineer at TCS in Toronto. I test iOS and Android apps on real devices, from API checks to release regressions.
                     </p>
 
                     <div className={styles.actions}>
-                        <a href={CV} download className="btn btnPrimary" aria-label="Download resume">
+                        <a href={CV} download="Hirbod-Hosseini-Resume.pdf" className="btn btnPrimary" aria-label="Download resume">
                             Resume
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M12 4v12M6 10l6 6 6-6M5 20h14" />

@@ -43,3 +43,17 @@ test('a flaky run retries and still passes', async ({ page }) => {
     await expect(page.getByText('retried', { exact: true })).toBeVisible()
   })
 })
+
+test('the button keeps keyboard focus through a run', async ({ page }) => {
+  await step('Open the home page', () => openWithRandom(page, 0.9))
+  await step('Run the suite with Enter', async () => {
+    await page.getByRole('button', { name: 'Run the test suite' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('** TEST SUCCEEDED **')).toBeVisible()
+  })
+  await step('Press Enter again, and it runs again', async () => {
+    await expect(page.getByRole('button', { name: 'Run the test suite again' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('presses: 2')).toBeVisible()
+  })
+})

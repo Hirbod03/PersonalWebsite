@@ -3,7 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import '../../App.css'
 import styles from './PitchViz.module.css'
 import { useTheme } from '../../common/ThemeContext.jsx'
+import useTitle from '../../common/useTitle.js'
 import Markings from './Markings.jsx'
+import { TITLE } from './meta.js'
 import { AREA_UNITS, CORNER_RADIUS, DEFAULT_IDS, LIBRARY, MAX_PITCHES, PALETTE, PRESETS, SCENARIOS } from './data.js'
 
 /* ---------- helpers ---------- */
@@ -13,12 +15,19 @@ const fmt = (n, d = 1) => Number(n.toFixed(d)).toLocaleString('en', { maximumFra
 const fmtSigned = (n, unit = '', d = 1) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n), d) + unit
 const sameSize = (a, b) => a.length === b.length && a.width === b.width
 
+// The sizes a custom pitch can have, in metres
+const isDrawable = (length, width) => length >= 5 && length <= 200 && width >= 5 && width <= 150
+
 // Custom pitches live in the URL as  c:<name>:<length>x<width>
 function decodeEntry(token) {
-  if (PRESETS[token]) return { ...PRESETS[token] }
+  if (Object.hasOwn(PRESETS, token)) return { ...PRESETS[token] }
   const m = /^c:(.+):([\d.]+)x([\d.]+)$/.exec(token)
   if (!m) return null
-  return { id: token, name: m[1], length: Number(m[2]), width: Number(m[3]), sport: 'football', custom: true }
+  const length = Number(m[2])
+  const width = Number(m[3])
+  // Anyone can edit a link, so check it like the form
+  if (!isDrawable(length, width)) return null
+  return { id: token, name: m[1], length, width, sport: 'football', custom: true }
 }
 
 function withColors(list) {
@@ -188,7 +197,7 @@ function Stage({ pitches, refPitch, active, anchor, showDims, showDiff, onHover,
         const { x, y } = pos(active)
         return (
           <g className={styles.move} style={{ transform: `translate(${x}px, ${y}px)` }} pointerEvents="none">
-            <text className={styles.tag} x={fs * 0.6} y={fs * 1.45} fontSize={fs * 0.95} style={{ fill: active.color }}>{active.name}</text>
+            <text className={styles.tag} x={fs * 0.6} y={fs * 1.45} fontSize={fs * 0.95} style={{ '--pitch': active.color }}>{active.name}</text>
           </g>
         )
       })()}
@@ -232,8 +241,8 @@ function SideBySide({ pitches, active, onHover, onPin }) {
 /* ---------- page ---------- */
 
 function initialState(params) {
-  const tokens = params.get('p')?.split(',').filter(Boolean)
-  const list = (tokens?.length ? tokens : DEFAULT_IDS).map(decodeEntry).filter(Boolean)
+  const tokens = [...new Set(params.get('p')?.split(',').filter(Boolean))]
+  const list = (tokens.length ? tokens : DEFAULT_IDS).map(decodeEntry).filter(Boolean)
   const pitches = withColors(list).map(p => ({ ...p, key: p.id }))
   const ref = params.get('ref')
   return {
@@ -263,7 +272,7 @@ export default function PitchViz() {
   const [formError, setFormError] = useState('')
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => { document.title = 'PitchViz | Compare pitch sizes to scale' }, [])
+  useTitle(TITLE)
 
   // Keep the URL in step so any comparison can be shared
   useEffect(() => {
@@ -323,7 +332,7 @@ export default function PitchViz() {
     const length = Number(form.length)
     const width = Number(form.width)
     if (!name) return setFormError('Give it a name.')
-    if (!(length >= 5 && length <= 200) || !(width >= 5 && width <= 150)) return setFormError('Use a length of 5–200 m and a width of 5–150 m.')
+    if (!isDrawable(length, width)) return setFormError('Use a length of 5–200 m and a width of 5–150 m.')
     if (width > length) return setFormError('Width is the shorter side. Try swapping them.')
     if (pitches.length >= MAX_PITCHES) return setFormError(`That's the maximum of ${MAX_PITCHES} pitches. Remove one first.`)
     const id = `c:${name}:${length}x${width}`
@@ -368,32 +377,34 @@ export default function PitchViz() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topbar}>
-        <Link to="/" className={styles.back}><Icon d={ICONS.back} /> hirbod.site</Link>
-        <button
-          type="button"
-          className={styles.iconBtn}
-          onClick={toggleTheme}
-          aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-        >
-          <Icon d={theme === 'light' ? ICONS.moon : ICONS.sun} size={18} />
-        </button>
-      </header>
-
-      <section className={styles.intro}>
-        <span className={styles.eyebrow}>Pitch size comparison · to scale</span>
-        <h1 className={styles.title}>PitchViz</h1>
-        <p className={styles.lede}>
-          If you ever wondered what the difference in size between football pitches actually looks like, you are in the right place!
-        </p>
-        <div className={styles.scenarios} role="group" aria-label="Example comparisons">
-          {SCENARIOS.map(s => (
-            <button key={s.label} type="button" className={styles.scenario} onClick={() => loadScenario(s.ids)}>
-              {s.label}
-            </button>
-          ))}
+      <header>
+        <div className={styles.topbar}>
+          <Link to="/" className={styles.back}><Icon d={ICONS.back} /> hirbod.site</Link>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            <Icon d={theme === 'light' ? ICONS.moon : ICONS.sun} size={18} />
+          </button>
         </div>
-      </section>
+
+        <div className={styles.intro}>
+          <span className={styles.eyebrow}>Pitch size comparison · to scale</span>
+          <h1 className={styles.title}>PitchViz</h1>
+          <p className={styles.lede}>
+            If you ever wondered what the difference in size between football pitches actually looks like, you are in the right place!
+          </p>
+          <div className={styles.scenarios} role="group" aria-label="Example comparisons">
+            {SCENARIOS.map(s => (
+              <button key={s.label} type="button" className={styles.scenario} onClick={() => loadScenario(s.ids)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
 
       <div className={styles.layout}>
         <main className={styles.main}>
@@ -457,11 +468,11 @@ export default function PitchViz() {
             <p className={styles.insight} aria-live="polite">
               {insight.text ?? (
                 <>
-                  <b style={{ color: insight.big.color }}>{insight.big.name}</b>{' '}
+                  <b className={styles.pitchName} style={{ '--pitch': insight.big.color }}>{insight.big.name}</b>{' '}
                   {insight.ratio >= 2
                     ? <>has <b>{fmt(insight.ratio)}× the area</b> of</>
                     : <>is <b>{fmt(insight.pct)}% bigger</b> than</>}{' '}
-                  <b style={{ color: insight.small.color }}>{insight.small.name}</b>:{' '}
+                  <b className={styles.pitchName} style={{ '--pitch': insight.small.color }}>{insight.small.name}</b>:{' '}
                   {insight.extra} of extra space.
                 </>
               )}
@@ -469,7 +480,8 @@ export default function PitchViz() {
           )}
 
           {visible.length > 0 && (
-            <div className={styles.tableWrap}>
+            // Scrolls sideways on phones, so it has to be reachable from the keyboard
+            <div className={styles.tableWrap} role="region" aria-label="Pitch sizes" tabIndex={0}>
               <table className={styles.table}>
                 <thead>
                   <tr>
@@ -538,10 +550,11 @@ export default function PitchViz() {
                     onPointerLeave={() => setHoverKey(null)}
                   >
                     <span className={styles.swatch} style={{ background: p.color }} />
-                    <span className={styles.selName}>
+                    {/* A button, so that a pitch can be pinned without a mouse */}
+                    <button type="button" className={styles.selName} onClick={() => pin(p.key)} aria-pressed={pinKey === p.key} disabled={isHidden}>
                       {p.name}
                       <small>{fmt(p.length, 2)} × {fmt(p.width, 2)} m</small>
-                    </span>
+                    </button>
                     <button type="button" className={`${styles.mini} ${isRef ? styles.miniOn : ''}`} onClick={() => setRefKey(p.key)} aria-label={`Compare everything against ${p.name}`} aria-pressed={isRef} title="Set as reference">
                       <Icon d={ICONS.star} size={14} fill={isRef ? 'currentColor' : 'none'} />
                     </button>
