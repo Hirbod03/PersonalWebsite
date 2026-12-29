@@ -22,16 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: race A
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
-          - name: race B
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
-          - name: race C
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
-          - name: race D
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=40 footer.spec.js -g "link to .built"
           - name: probe
-            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=3 zz-probe
+            run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=8 zz-probe
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -42,28 +34,34 @@ jobs:
         run: |
           cat > tests/zz-probe.spec.js <<'END'
           import { test } from '@playwright/test'
-          // Does the browser itself jump back to the hash when loading ends, after the visitor has scrolled away?
-          const HTML = '<!doctype html><body style="margin:0"><div style="height:3000px"><img src="/held.png"></div><p id="built" style="height:900px">target</p>'
-          for (const [name, path] of [['plain page', '/plain.html#built'], ['site', '/#built']]) {
-            test(`probe ${name}`, async ({ page, browserName }) => {
-              let release
-              const held = new Promise(resolve => { release = resolve })
-              await page.route('**/plain.html', r => r.fulfill({ contentType: 'text/html', body: HTML }))
-              await page.route(/held\.png|hero\.webp/, async r => { await held; await r.fulfill({ contentType: 'image/png', body: '' }) })
-              await page.route('**/latest.json', r => r.fulfill({ json: { status: 'passed', passed: 1, total: 1 } }))
-              await page.setViewportSize({ width: 390, height: 800 })
-              await page.goto(path, { waitUntil: 'commit' })
-              await page.waitForTimeout(1500)
-              const y = () => page.evaluate(() => [Math.round(scrollY), document.readyState])
-              const start = await y()
-              await page.keyboard.press('Home')
-              await page.waitForTimeout(500)
-              const afterHome = await y()
-              release()
-              await page.waitForLoadState('load')
-              await page.waitForTimeout(700)
-              console.log(`PROBE ${browserName} ${name}: start ${start} | after Home ${afterHome} | after load ${await y()}`)
-            })
+          // Presses Home at the bottom of the site, and records what moves the page
+          for (const [name, path] of [['with hash', '/#built'], ['no hash', '/']]) {
+            for (const settle of [0, 1500]) {
+              test(`probe ${name} ${settle}`, async ({ page, browserName }) => {
+                await page.addInitScript(() => {
+                  window.log = []
+                  const add = what => window.log.push(`${Math.round(performance.now())}:${what}@${Math.round(scrollY)}`)
+                  const native = Element.prototype.scrollIntoView
+                  Element.prototype.scrollIntoView = function (...args) { add('into-' + this.id); return native.apply(this, args) }
+                  addEventListener('keydown', e => add('key-' + e.key), true)
+                  let last
+                  const tick = () => { if (Math.round(scrollY) !== last) { last = Math.round(scrollY); add('y') } requestAnimationFrame(tick) }
+                  requestAnimationFrame(tick)
+                })
+                await page.route('**/latest.json', r => r.fulfill({ json: { status: 'passed', passed: 1, total: 1 } }))
+                await page.setViewportSize({ width: 390, height: 800 })
+                await page.goto(path)
+                await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor()
+                if (path === '/') await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+                await page.waitForTimeout(settle)
+                await page.evaluate(() => window.log.push('PRESS'))
+                await page.keyboard.press('Home')
+                await page.waitForTimeout(2500)
+                const [y, log] = await page.evaluate(() => [Math.round(scrollY), window.log])
+                const at = log.indexOf('PRESS')
+                console.log(`PROBE ${browserName} ${name} settle ${settle}: ${y < 100 ? 'ok   ' : 'STUCK'} ends ${y} | ${log.slice(Math.max(0, at - 3), at + 7).join(' ')} … ${log.slice(-2).join(' ')}`)
+              })
+            }
           }
           END
       - run: ${{ matrix.run }}
