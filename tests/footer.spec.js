@@ -114,10 +114,12 @@ test('a link to #built opens the list and keeps it in view as the page loads', a
     await expect(row(page, 'Structure')).toBeInViewport()
   })
   await step('Scrolling away is left alone', async () => {
-    // The browser may go to the link once more when loading ends
-    await page.waitForLoadState('load')
-    await page.keyboard.press('Home')
-    await expect(toggle(page)).not.toBeInViewport()
+    // WebKit can drop a scroll that starts while the page is still settling, so press again if it does.
+    // Waits for the top, as a scroll that is still going would hide the page being pulled back.
+    await expect(async () => {
+      await page.keyboard.press('Home')
+      await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 2000 }).toBe(0)
+    }).toPass()
     await page.setViewportSize({ width: 420, height: 800 })
     await expect(row(page, 'Layout')).toContainText('at 420px')
     await expect(toggle(page)).not.toBeInViewport()
