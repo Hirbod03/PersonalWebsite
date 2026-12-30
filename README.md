@@ -10,7 +10,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 - **Experience**: roles, dates and what I did in each.
 - **Projects**: a featured project (Pulse, a macOS menu bar app) plus two more highlights and a link to the rest of my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
-- **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form that posts to Formspree.
+- **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form, handled by [Netlify Forms](https://docs.netlify.com/manage/forms/setup/).
 - **Footer**: one line, with a "How it's built" section for anyone curious. It covers the site's structure, loading and publishing, then a list of checks. The checks are real: they measure the page in the visitor's browser and show `main`'s latest test results. [hirbod.site/#built](https://hirbod.site/#built) opens it directly.
 - **Light and dark themes**, matching the device until you pick one, then saved per browser.
 - **[/pitchviz](https://hirbod.site/pitchviz)**: compare football pitches (and other sports) to scale, see exactly where they differ, and share the comparison as a link. It has its own title and image in link previews.
@@ -42,7 +42,7 @@ pnpm exec playwright install chromium webkit   # first time only
 pnpm test
 ```
 
-The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, accessibility (with [axe](https://github.com/dequelabs/axe-core)), social cards, resume download, the hero's test runner, the footer's checks, PitchViz, link previews, and what happens when a file fails to load. GitHub Actions runs it on every pull request and every push to `main`.
+The Playwright suite in `tests/` runs against the production build in Chromium and WebKit (the engine behind Safari). It covers the layout from 320 to 1280px wide, the nav links, themes, accessibility (with [axe](https://github.com/dequelabs/axe-core)), social cards, resume download, the hero's test runner, the footer's checks, the contact form, PitchViz, link previews, and what happens when a file fails to load. GitHub Actions runs it on every pull request and every push to `main`.
 
 There, Chromium gets one machine and WebKit, which is slower, two. They start from Playwright's own image, which already has the browsers. When you update `@playwright/test`, change the image's version in `.github/workflows/tests.yml` to match.
 
@@ -57,6 +57,10 @@ Every run on GitHub publishes its report to **[hirbod03.github.io/PersonalWebsit
 ## Showing and hiding sections
 
 Set `enabled` to `true` or `false` for any section in `src/sections.config.js`. That removes it from the page and the navbar.
+
+## Contact form
+
+Netlify finds the form in `public/__forms.html` when it deploys, so the field names there have to match `src/sections/Contact/Contact.jsx`. Two settings live in Netlify, not in this repo: form detection has to be on (then redeploy), and an email notification has to be set up for submissions. Every message is also kept under Forms in Netlify. If an expected one isn't there, check its spam list.
 
 ## Project layout
 

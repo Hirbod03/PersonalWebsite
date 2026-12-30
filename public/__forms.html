@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Netlify reads forms from static HTML when it deploys, and React draws the real one in the browser.
+     Keep the names here the same as in src/sections/Contact/Contact.jsx, or messages lose fields. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Contact form</title>
+  </head>
+  <body>
+    <form name="contact" method="POST" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <textarea name="message"></textarea>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+    </form>
+  </body>
+</html>

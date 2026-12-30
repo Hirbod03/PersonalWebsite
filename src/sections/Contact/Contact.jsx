@@ -4,7 +4,9 @@ import { OPENERS, PLACEHOLDERS, pickOther } from './letterText';
 import styles from './ContactStyles.module.css';
 import { sectionNumber } from '../../sections.config';
 
-const ENDPOINT = 'https://formspree.io/f/xnnajjde';
+// Netlify stores what's posted here and emails it on. The file is public/__forms.html.
+const ENDPOINT = '/__forms.html';
+const LINKEDIN = 'https://www.linkedin.com/in/hirbod03/';
 const EMPTY = { message: '', name: '', email: '' };
 const HEAVY = 600;           // characters before the pigeon starts to complain
 const MIN_FLIGHT_MS = 2600;  // long enough to watch the take-off
@@ -94,8 +96,7 @@ function Contact() {
   const send = async e => {
     e.preventDefault();
     if (flying) return;
-    const form = formRef.current;
-    const body = new FormData(form);
+    const body = new URLSearchParams(new FormData(formRef.current));
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     setPetLine(null);
@@ -106,8 +107,7 @@ function Contact() {
     const [response] = await Promise.all([
       fetch(ENDPOINT, {
         method: 'POST',
-        body,
-        headers: { Accept: 'application/json' },
+        body, // sets the form content type, which Netlify needs
         signal: controller.signal,
       }).catch(() => null),
       sleep(reducedMotion() ? 0 : MIN_FLIGHT_MS),
@@ -119,9 +119,6 @@ function Contact() {
       setLetter(EMPTY);
       setEmailOk(false);
       setPhase('delivered');
-    } else if (response?.status === 403) {
-      // Formspree refuses background posts when its captcha is on; its own page still accepts them
-      form.submit();
     } else {
       setPhase('returned');
     }
@@ -184,7 +181,8 @@ function Contact() {
                 </button>
               </div>
             ) : (
-              <form ref={formRef} className={styles.form} action={ENDPOINT} method="POST" onSubmit={send}>
+              <form ref={formRef} name="contact" className={styles.form} action={ENDPOINT} method="POST" onSubmit={send}>
+                <input type="hidden" name="form-name" value="contact" />
                 <label className={styles.salutation} htmlFor="message">Dear Hirbod,</label>
                 <textarea
                   ref={messageRef}
@@ -241,7 +239,7 @@ function Contact() {
                   <div ref={errorRef} className={styles.error} role="group" tabIndex={-1} aria-label="Delivery problem">
                     <p>I couldn’t confirm that your message was delivered. Nothing you wrote is lost.</p>
                     <button type="button" onClick={() => formRef.current.requestSubmit()}>Try again</button>
-                    <button type="button" onClick={() => formRef.current.submit()}>Send without the pigeon</button>
+                    <a href={LINKEDIN} target="_blank" rel="noreferrer">Message me on LinkedIn</a>
                   </div>
                 )}
 
