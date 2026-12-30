@@ -203,7 +203,8 @@
   flex-basis: 100%;
 }
 
-.error button {
+.error button,
+.error a {
   padding: 4px 0;
   border: 0;
   background: none;
