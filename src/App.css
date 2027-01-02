@@ -66,6 +66,11 @@ body {
     transition: background-color 0.3s, color 0.3s;
 }
 
+/* The page stays put behind an open dialog */
+html:has(dialog[open]) {
+    overflow: hidden;
+}
+
 #root {
     width: 100%;
 }

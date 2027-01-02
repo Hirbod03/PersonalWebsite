@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import CafeDialog from './CafeDialog.jsx';
 import styles from './ProjectsStyles.module.css';
 import { sectionNumber } from '../../sections.config';
 import { useTheme } from '../../common/ThemeContext.jsx';
@@ -7,21 +9,21 @@ const GITHUB = 'https://github.com/Hirbod03';
 // Picked from github.com/Hirbod03: one featured project plus the two strongest others.
 // Everything else is one click away via the "More on GitHub" card.
 const featured = {
-  name: 'Pulse',
-  kind: 'macOS menu bar app',
+  name: 'SomeView',
+  kind: 'iPhone and iPad app',
   description:
-    'A tiny, native command centre for the Mac menu bar. Live CPU, GPU, memory, disk, network and battery stats, plus top processes, one click away.',
+    'Learn iOS components by using them. Tap a real screen apart to see what it\'s made of, change live components and watch their SwiftUI code follow along.',
   points: [
-    'Live gauges and history graphs, refreshed every 1 to 5 seconds',
-    'Top processes with app icons, plus a privacy toggle for screen sharing',
-    'No Dock icon, no network access, no telemetry',
+    'A path from how iOS works to apps with many screens',
+    '20 lessons with live demos, and 80 practice questions',
+    'No accounts, no analytics, no third-party packages',
   ],
-  tags: ['Swift', 'SwiftUI', 'macOS'],
-  repo: `${GITHUB}/pulse`,
-  release: `${GITHUB}/pulse/releases/latest`,
+  tags: ['Swift', 'SwiftUI', 'iOS'],
+  status: 'In beta. For now, you build it yourself with Xcode.',
+  repo: `${GITHUB}/SomeView`,
   images: {
-    light: '/assets/projects/pulse-panel-light.webp',
-    dark: '/assets/projects/pulse-panel-dark.webp',
+    light: '/assets/projects/someview-light.webp',
+    dark: '/assets/projects/someview-dark.webp',
   },
 };
 
@@ -53,6 +55,7 @@ const ArrowIcon = () => (
 
 function Projects() {
   const { theme } = useTheme();
+  const [isCafeOpen, setIsCafeOpen] = useState(false);
 
   return (
     <section id="projects" className="section" aria-label="Projects section">
@@ -75,25 +78,30 @@ function Projects() {
               {featured.tags.map(tag => <li key={tag}>{tag}</li>)}
             </ul>
             <div className={styles.featuredActions}>
-              <a className="btn btnPrimary" href={featured.release} target="_blank" rel="noopener noreferrer" aria-label={`Download ${featured.name}`}>
-                Download
-              </a>
+              <button type="button" className="btn btnPrimary" aria-haspopup="dialog" onClick={() => setIsCafeOpen(true)}>
+                Take a screen apart
+              </button>
               <a className="btn btnGhost" href={featured.repo} target="_blank" rel="noopener noreferrer" aria-label={`Source code for ${featured.name}`}>
                 Source <ArrowIcon />
               </a>
             </div>
+            <p className={styles.status}>{featured.status}</p>
           </div>
-          <div className={styles.shot} aria-hidden="true">
+          {/* A bigger target for the button above, which is the one for keyboards and screen readers */}
+          <div className={styles.shot} aria-hidden="true" onClick={() => setIsCafeOpen(true)}>
             <img
               src={featured.images[theme === 'dark' ? 'dark' : 'light']}
               alt=""
-              width="368"
-              height="908"
+              width="736"
+              height="1601"
               loading="lazy"
               decoding="async"
             />
+            <span className={styles.shotHint}>Tap to take it apart</span>
           </div>
         </article>
+
+        <CafeDialog isOpen={isCafeOpen} onClose={() => setIsCafeOpen(false)} repo={featured.repo} />
 
         <div className={styles.grid}>
           {projects.map(project => {

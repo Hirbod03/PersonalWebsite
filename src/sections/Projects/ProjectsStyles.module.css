@@ -66,6 +66,11 @@
   margin-top: 6px;
 }
 
+.status {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 /* Screenshot sits on a dotted panel, cropped and faded at the bottom */
 .shot {
   position: relative;
@@ -78,13 +83,14 @@
   background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
   background-size: 18px 18px;
   border-top: 1px solid var(--border);
+  cursor: pointer;
 }
 
 .shot img {
   width: 260px;
   height: auto;
   align-self: flex-start;
-  border-radius: 14px;
+  border-radius: 30px;
   box-shadow: var(--shadow), 0 0 0 1px var(--border);
   transition: transform 0.4s ease-out;
 }
@@ -100,6 +106,27 @@
 
 .featured:hover .shot img {
   transform: translateY(-6px);
+}
+
+.shotHint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  z-index: 1;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.shot:hover .shotHint {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* ---------- Project grid ---------- */
