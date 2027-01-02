@@ -8,7 +8,7 @@ Live at **[hirbod.site](https://hirbod.site)**
 
 - **Hero**: an intro, resume download and social links, plus an interactive test runner. Press the button to run a small "suite" (sometimes with a flaky test) while the dot field behind it reacts to your cursor.
 - **Experience**: roles, dates and what I did in each.
-- **Projects**: a featured project (SomeView, an app that teaches iOS components) with a screen from it to take apart, plus two more highlights and a link to the rest of my GitHub.
+- **Projects**: a featured project (SomeView, an app that teaches iOS components) with a row of screenshots, plus two more highlights and a link to the rest of my GitHub.
 - **Skills**: languages, testing tools, and web tooling.
 - **Contact**: write a letter and a pigeon flies it off. Under the feathers it is still a form, handled by [Netlify Forms](https://docs.netlify.com/manage/forms/setup/).
 - **Footer**: one line, with a "How it's built" section for anyone curious. It covers the site's structure, loading and publishing, then a list of checks. The checks are real: they measure the page in the visitor's browser and show `main`'s latest test results. [hirbod.site/#built](https://hirbod.site/#built) opens it directly.

@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import CafeDialog from './CafeDialog.jsx';
+import Screenshots from './Screenshots.jsx';
 import styles from './ProjectsStyles.module.css';
 import { sectionNumber } from '../../sections.config';
-import { useTheme } from '../../common/ThemeContext.jsx';
 
 const GITHUB = 'https://github.com/Hirbod03';
 
@@ -21,10 +19,17 @@ const featured = {
   tags: ['Swift', 'SwiftUI', 'iOS'],
   status: 'In beta. For now, you build it yourself with Xcode.',
   repo: `${GITHUB}/SomeView`,
-  images: {
-    light: '/assets/projects/someview-light.webp',
-    dark: '/assets/projects/someview-dark.webp',
-  },
+  // Each has a -light and a -dark version in the folder
+  folder: '/assets/projects/someview',
+  screens: [
+    { id: 'cafe', color: 'violet', caption: 'Tap a real screen apart', alt: 'A café order screen with each of its components outlined, three of them found' },
+    { id: 'inspector', color: 'magenta', caption: 'See why each part is there', alt: 'A panel over the café explaining why its title is a Text view, with the code' },
+    { id: 'lesson', color: 'blue', caption: 'Play with live components', alt: 'The Toggle lesson, with a working toggle, its settings and its SwiftUI code' },
+    { id: 'learn', color: 'green', caption: 'Follow a path, step by step', alt: 'The Learn tab, with the next step to continue and the first stage of the path' },
+    { id: 'practice', color: 'yellow', caption: 'Test what you remember', alt: 'A practice question about toggles, answered correctly and explained' },
+    { id: 'library', color: 'magenta', caption: 'Look anything up', alt: 'The Library tab, with chapters, the café, iOS lingo and a drawing for each lesson' },
+    { id: 'schemes', color: 'violet', caption: 'Pick your colors', alt: 'The Color scheme page, with five schemes to choose from' },
+  ],
 };
 
 const projects = [
@@ -54,9 +59,6 @@ const ArrowIcon = () => (
 );
 
 function Projects() {
-  const { theme } = useTheme();
-  const [isCafeOpen, setIsCafeOpen] = useState(false);
-
   return (
     <section id="projects" className="section" aria-label="Projects section">
       <div className="page">
@@ -68,40 +70,28 @@ function Projects() {
 
         <article className={styles.featured} aria-label={`${featured.name}, featured project`}>
           <div className={styles.featuredText}>
-            <span className={styles.eyebrow}>Featured · {featured.kind}</span>
-            <h3 className={styles.featuredTitle}>{featured.name}</h3>
-            <p className={styles.featuredDesc}>{featured.description}</p>
-            <ul className={styles.points}>
-              {featured.points.map(point => <li key={point}>{point}</li>)}
-            </ul>
-            <ul className={styles.tags} aria-label="Built with">
-              {featured.tags.map(tag => <li key={tag}>{tag}</li>)}
-            </ul>
-            <div className={styles.featuredActions}>
-              <button type="button" className="btn btnPrimary" aria-haspopup="dialog" onClick={() => setIsCafeOpen(true)}>
-                Take a screen apart
-              </button>
-              <a className="btn btnGhost" href={featured.repo} target="_blank" rel="noopener noreferrer" aria-label={`Source code for ${featured.name}`}>
-                Source <ArrowIcon />
-              </a>
+            <div className={styles.featuredIntro}>
+              <span className={styles.eyebrow}>Featured · {featured.kind}</span>
+              <h3 className={styles.featuredTitle}>{featured.name}</h3>
+              <p className={styles.featuredDesc}>{featured.description}</p>
             </div>
-            <p className={styles.status}>{featured.status}</p>
+            <div className={styles.featuredDetails}>
+              <ul className={styles.points}>
+                {featured.points.map(point => <li key={point}>{point}</li>)}
+              </ul>
+              <ul className={styles.tags} aria-label="Built with">
+                {featured.tags.map(tag => <li key={tag}>{tag}</li>)}
+              </ul>
+              <div className={styles.featuredActions}>
+                <a className="btn btnPrimary" href={featured.repo} target="_blank" rel="noopener noreferrer" aria-label={`View on GitHub: ${featured.name}`}>
+                  View on GitHub <ArrowIcon />
+                </a>
+                <p className={styles.status}>{featured.status}</p>
+              </div>
+            </div>
           </div>
-          {/* A bigger target for the button above, which is the one for keyboards and screen readers */}
-          <div className={styles.shot} aria-hidden="true" onClick={() => setIsCafeOpen(true)}>
-            <img
-              src={featured.images[theme === 'dark' ? 'dark' : 'light']}
-              alt=""
-              width="736"
-              height="1601"
-              loading="lazy"
-              decoding="async"
-            />
-            <span className={styles.shotHint}>Tap to take it apart</span>
-          </div>
+          <Screenshots name={featured.name} folder={featured.folder} screens={featured.screens} />
         </article>
-
-        <CafeDialog isOpen={isCafeOpen} onClose={() => setIsCafeOpen(false)} repo={featured.repo} />
 
         <div className={styles.grid}>
           {projects.map(project => {
