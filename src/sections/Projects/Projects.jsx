@@ -27,7 +27,7 @@ const featured = {
     { id: 'lesson', color: 'blue', caption: 'Play with live components', alt: 'The Toggle lesson, with a working toggle, its settings and its SwiftUI code' },
     { id: 'learn', color: 'green', caption: 'Follow a path, step by step', alt: 'The Learn tab, with the next step to continue and the first stage of the path' },
     { id: 'practice', color: 'yellow', caption: 'Test what you remember', alt: 'A practice question about toggles, answered correctly and explained' },
-    { id: 'library', color: 'magenta', caption: 'Look anything up', alt: 'The Library tab, with chapters, the café, iOS lingo and a drawing for each lesson' },
+    { id: 'library', color: 'magenta', caption: 'Look anything up', alt: 'A search for “button” in the Library, which finds two lessons and two iOS terms' },
     { id: 'schemes', color: 'violet', caption: 'Pick your colors', alt: 'The Color scheme page, with five schemes to choose from' },
   ],
 };
