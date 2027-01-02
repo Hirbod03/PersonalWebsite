@@ -4,8 +4,8 @@ import { sectionNumber } from '../../sections.config';
 
 const GITHUB = 'https://github.com/Hirbod03';
 
-// Picked from github.com/Hirbod03: one featured project plus the two strongest others.
-// Everything else is one click away via the "More on GitHub" card.
+// Picked from github.com/Hirbod03: one featured project plus the three strongest others.
+// Everything else is one click away via the link below them.
 const featured = {
   name: 'SomeView',
   kind: 'iPhone and iPad app',
@@ -41,6 +41,14 @@ const projects = [
     tags: ['React', 'JavaScript'],
     link: '/pitchviz',
     live: true,
+  },
+  {
+    name: 'Pulse',
+    language: 'Swift',
+    description:
+      'A tiny, native command centre for the Mac menu bar. Live CPU, GPU, memory, disk, network and battery stats, plus top processes, one click away.',
+    tags: ['Swift', 'SwiftUI', 'macOS'],
+    link: `${GITHUB}/pulse`,
   },
   {
     name: 'C-Shell',
@@ -125,13 +133,13 @@ function Projects() {
               </article>
             );
           })}
-
-          <a className={`${styles.card} ${styles.more}`} href={GITHUB} target="_blank" rel="noopener noreferrer">
-            <span className={styles.moreText}>More on GitHub</span>
-            <span className={styles.moreHandle}>@Hirbod03</span>
-            <span className={styles.arrow}><ArrowIcon /></span>
-          </a>
         </div>
+
+        <p className={styles.more}>
+          <a href={GITHUB} target="_blank" rel="noopener noreferrer">
+            See more on GitHub <ArrowIcon />
+          </a>
+        </p>
       </div>
     </section>
   );

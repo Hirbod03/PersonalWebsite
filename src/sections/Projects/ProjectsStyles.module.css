@@ -128,6 +128,7 @@
 
 .langDot[data-lang='C'] { background: #555555; }
 .langDot[data-lang='React'] { background: #61dafb; }
+.langDot[data-lang='Swift'] { background: #f05138; }
 
 [data-theme='dark'] .langDot[data-lang='C'] { background: #9a9ca4; }
 
@@ -204,30 +205,24 @@
   color: var(--muted);
 }
 
-/* "More on GitHub" card */
+/* The link to everything else, centred under the cards */
 .more {
-  justify-content: center;
-  min-height: 140px;
-  border-style: dashed;
-  background: transparent;
+  margin-top: 28px;
+  text-align: center;
 }
 
-.more .arrow {
-  position: absolute;
-  top: 24px;
-  right: 24px;
+.more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 15px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
 }
 
-.moreText {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.moreHandle {
-  font-family: var(--font-mono);
-  font-size: 13px;
+.more a:hover {
   color: var(--accent);
 }
 
@@ -235,10 +230,9 @@
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  /* Two projects side by side, the GitHub link full-width underneath */
-  .more {
+  /* Two side by side, and the third full-width underneath */
+  .card:last-child {
     grid-column: 1 / -1;
-    min-height: 0;
   }
 }
 
@@ -260,8 +254,7 @@
   .grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  .more {
+  .card:last-child {
     grid-column: auto;
-    min-height: 140px;
   }
 }
