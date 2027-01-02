@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="I looked everywhere. There is no report.">
+<style>
+  .confetti { animation: fall 5s linear infinite; }
+  .rain { animation: rain 1s linear infinite; }
+  .cloud { animation: drift 9s ease-in-out infinite alternate; }
+  .eye { transform-origin: 168px 41px; animation: blink 4.6s infinite; }
+  .head { transform-origin: 140px 110px; animation: look 6s ease-in-out infinite; }
+  @keyframes fall { from { transform: translateY(-60px); opacity: 0; } 15%, 80% { opacity: 1; } to { transform: translateY(70px) rotate(20deg); opacity: 0; } }
+  @keyframes rain { from { transform: translate(8px, -26px); opacity: 0; } 30%, 70% { opacity: 1; } to { transform: translate(-8px, 26px); opacity: 0; } }
+  @keyframes drift { to { transform: translateX(16px); } }
+  @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
+  @keyframes bob { 0%, 100% { transform: none; } 50% { transform: translate(4px, 3px) rotate(5deg); } }
+  @keyframes look { 0%, 55%, 100% { transform: rotate(7deg); } 65%, 90% { transform: rotate(-4deg); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0f141d"/><stop offset=".75" stop-color="#222a36"/></linearGradient>
+  <clipPath id="frame"><rect width="800" height="240" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="800" height="240" fill="url(#sky)"/>
+  <g fill="#111827">
+    <rect x="0" y="104" width="40" height="136"/><rect x="36" y="80" width="32" height="160"/><rect x="66" y="124" width="40" height="116"/><rect x="214" y="116" width="34" height="124"/><rect x="246" y="74" width="30" height="166"/><rect x="276" y="108" width="40" height="132"/><rect x="330" y="130" width="36" height="110"/><rect x="362" y="92" width="34" height="148"/><rect x="394" y="118" width="44" height="122"/><rect x="452" y="84" width="30" height="156"/><rect x="480" y="112" width="42" height="128"/><rect x="536" y="126" width="34" height="114"/><rect x="568" y="90" width="36" height="150"/><rect x="602" y="120" width="44" height="120"/><rect x="664" y="100" width="34" height="140"/><rect x="752" y="96" width="48" height="144"/>
+    <path transform="translate(603 -66) scale(.62)" d="M185 560 L190 262 H198 L203 560 Z M192.5 158 H195.5 V222 H192.5 Z M191 214 H197 V264 H191 Z M176 262 Q178 248 194 248 Q210 248 212 262 L204 272 H184 Z"/>
+  </g>
+  <g fill="#f2c465"><rect x="10" y="118" width="5" height="8"/><rect x="22" y="140" width="5" height="8"/><rect x="44" y="94" width="5" height="8"/><rect x="54" y="116" width="5" height="8"/><rect x="76" y="138" width="5" height="8"/><rect x="254" y="88" width="5" height="8"/><rect x="262" y="112" width="5" height="8"/><rect x="288" y="122" width="5" height="8"/><rect x="372" y="106" width="5" height="8"/><rect x="382" y="132" width="5" height="8"/><rect x="404" y="132" width="5" height="8"/><rect x="460" y="98" width="5" height="8"/><rect x="490" y="126" width="5" height="8"/><rect x="578" y="104" width="5" height="8"/><rect x="590" y="130" width="5" height="8"/><rect x="614" y="134" width="5" height="8"/><rect x="672" y="114" width="5" height="8"/><rect x="684" y="138" width="5" height="8"/><rect x="764" y="110" width="5" height="8"/><rect x="780" y="132" width="5" height="8"/><rect x="766" y="154" width="5" height="8"/></g>
+  <path class="cloud" fill="#333d4e" d="M676 60 h99.00000000000001 a18.700000000000003 18.700000000000003 0 0 0 -6.6000000000000005 -36.300000000000004 a29.700000000000003 29.700000000000003 0 0 0 -55.00000000000001 -9.9 a22 22 0 0 0 -37.400000000000006 11 a17.6 17.6 0 0 0 0 35.2 z"/><path class="cloud" fill="#333d4e" d="M14 54 h90 a17 17 0 0 0 -6 -33 a27 27 0 0 0 -50 -9 a20 20 0 0 0 -34 10 a16 16 0 0 0 0 32 z"/><path class="cloud" fill="#333d4e" d="M214 44 h72 a13.600000000000001 13.600000000000001 0 0 0 -4.800000000000001 -26.400000000000002 a21.6 21.6 0 0 0 -40 -7.2 a16 16 0 0 0 -27.200000000000003 8 a12.8 12.8 0 0 0 0 25.6 z"/>
+  <rect y="212" width="800" height="28" fill="#1b1e22"/>
+  <rect y="212" width="800" height="6" fill="#262a30"/>
+  <g transform="translate(56 25)">
+    <path d="M104 160 V188 M104 188 H118 M104 188 L95 191 M128 160 V188 M128 188 H142 M128 188 L119 191" fill="none" stroke="#e2737f" stroke-width="5" stroke-linecap="round"/>
+    <path fill="#5d6878" d="M56 124 L8 148 L14 164 L68 154 Z"/>
+    <path fill="#a7b0bd" d="M44 134 C60 94 108 84 140 84 C170 84 184 104 178 128 C170 160 132 174 104 170 C76 168 54 154 44 134 Z"/>
+    <g class="head">
+      <path fill="#3f8f78" d="M124 100 C138 86 142 68 143 48 L183 50 C183 76 190 102 177 130 C160 136 132 122 124 100 Z"/>
+      <path fill="#8a63d2" d="M134 92 C146 100 166 102 184 94 L183 106 C166 114 142 110 128 100 Z"/>
+      <circle fill="#5d6878" cx="163" cy="46" r="21"/>
+      <path fill="#3a3f49" d="M181 40 L202 50 L181 55 Z"/>
+      <ellipse fill="#f3f1ea" cx="184" cy="41" rx="5" ry="4"/>
+      <g class="eye"><circle cx="168" cy="41" r="6.5" fill="#f0882e"/><circle cx="169" cy="41" r="3.2" fill="#17171b"/></g>
+      <g transform="translate(-4 -17) rotate(-8 163 46)">
+        <path d="M143 40 L160 41" stroke="#7a4b2a" stroke-width="6"/>
+        <circle cx="168" cy="41" r="10.5" fill="#bfe8ff" fill-opacity=".45" stroke="#7a4b2a" stroke-width="4"/>
+        <path d="M163 37 L167 34" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </g>
+    <path fill="#c6ccd6" d="M66 122 C84 98 120 98 138 112 C132 142 96 156 36 152 C50 145 58 136 66 122 Z"/>
+    <path fill="none" stroke="#5d6878" stroke-width="7" d="M78 116 Q88 132 76 149 M94 107 Q106 126 94 148"/>
+    <path d="M148 90 L112 136" stroke="#7a4b2a" stroke-width="4"/>
+    <rect x="94" y="130" width="38" height="27" rx="5" fill="#7a828e"/>
+    <path d="M107 143 h12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(296 57)">
+    <rect width="342" height="102" rx="18" fill="#2a3346" stroke="#46536d" stroke-width="2"/>
+    <path d="M1 25 L-20 27 L1 47" fill="#2a3346" stroke="#46536d" stroke-width="2" stroke-linejoin="round"/>
+    <text fill="#ececee" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="600"><tspan x="26" y="46">I looked everywhere.</tspan><tspan x="26" y="80">There is no report.</tspan></text>
+  </g>
+</g>
+</svg>

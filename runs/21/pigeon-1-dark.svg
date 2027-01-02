@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" role="img" aria-label="Clean sheet. I was in goal today. 🧤">
+<style>
+  .confetti { animation: fall 5s linear infinite; }
+  .rain { animation: rain 1s linear infinite; }
+  .cloud { animation: drift 9s ease-in-out infinite alternate; }
+  .eye { transform-origin: 168px 41px; animation: blink 4.6s infinite; }
+  .head { transform-origin: 140px 110px; animation: bob 1.2s ease-in-out infinite; }
+  @keyframes fall { from { transform: translateY(-60px); opacity: 0; } 15%, 80% { opacity: 1; } to { transform: translateY(70px) rotate(20deg); opacity: 0; } }
+  @keyframes rain { from { transform: translate(8px, -26px); opacity: 0; } 30%, 70% { opacity: 1; } to { transform: translate(-8px, 26px); opacity: 0; } }
+  @keyframes drift { to { transform: translateX(16px); } }
+  @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
+  @keyframes bob { 0%, 100% { transform: none; } 50% { transform: translate(4px, 3px) rotate(5deg); } }
+  @keyframes look { 0%, 55%, 100% { transform: rotate(7deg); } 65%, 90% { transform: rotate(-4deg); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d1526"/><stop offset=".75" stop-color="#24304a"/></linearGradient>
+  <clipPath id="frame"><rect width="800" height="240" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="800" height="240" fill="url(#sky)"/>
+  <g fill="#111827">
+    <rect x="0" y="104" width="40" height="136"/><rect x="36" y="80" width="32" height="160"/><rect x="66" y="124" width="40" height="116"/><rect x="214" y="116" width="34" height="124"/><rect x="246" y="74" width="30" height="166"/><rect x="276" y="108" width="40" height="132"/><rect x="330" y="130" width="36" height="110"/><rect x="362" y="92" width="34" height="148"/><rect x="394" y="118" width="44" height="122"/><rect x="452" y="84" width="30" height="156"/><rect x="480" y="112" width="42" height="128"/><rect x="536" y="126" width="34" height="114"/><rect x="568" y="90" width="36" height="150"/><rect x="602" y="120" width="44" height="120"/><rect x="664" y="100" width="34" height="140"/><rect x="752" y="96" width="48" height="144"/>
+    <path transform="translate(603 -66) scale(.62)" d="M185 560 L190 262 H198 L203 560 Z M192.5 158 H195.5 V222 H192.5 Z M191 214 H197 V264 H191 Z M176 262 Q178 248 194 248 Q210 248 212 262 L204 272 H184 Z"/>
+  </g>
+  <g fill="#f2c465"><rect x="10" y="118" width="5" height="8"/><rect x="22" y="140" width="5" height="8"/><rect x="44" y="94" width="5" height="8"/><rect x="54" y="116" width="5" height="8"/><rect x="76" y="138" width="5" height="8"/><rect x="254" y="88" width="5" height="8"/><rect x="262" y="112" width="5" height="8"/><rect x="288" y="122" width="5" height="8"/><rect x="372" y="106" width="5" height="8"/><rect x="382" y="132" width="5" height="8"/><rect x="404" y="132" width="5" height="8"/><rect x="460" y="98" width="5" height="8"/><rect x="490" y="126" width="5" height="8"/><rect x="578" y="104" width="5" height="8"/><rect x="590" y="130" width="5" height="8"/><rect x="614" y="134" width="5" height="8"/><rect x="672" y="114" width="5" height="8"/><rect x="684" y="138" width="5" height="8"/><rect x="764" y="110" width="5" height="8"/><rect x="780" y="132" width="5" height="8"/><rect x="766" y="154" width="5" height="8"/></g>
+  <path fill="#f4edd2" d="M774 18 A24 24 0 1 1 747 50 A21 21 0 0 0 774 18 Z"/>
+  <g fill="#fff" opacity=".7"><circle cx="44" cy="28" r="2"/><circle cx="262" cy="20" r="1.5"/><circle cx="286" cy="58" r="2"/><circle cx="640" cy="16" r="1.5"/><circle cx="700" cy="40" r="2"/></g><rect class="confetti" x="0" y="0" width="7" height="11" rx="1.5" fill="#0a8f4e" style="animation-delay:-0s"/><rect class="confetti" x="137" y="53" width="7" height="11" rx="1.5" fill="#ffc95c" style="animation-delay:-0.37s"/><rect class="confetti" x="274" y="106" width="7" height="11" rx="1.5" fill="#8a63d2" style="animation-delay:-0.74s"/><rect class="confetti" x="411" y="159" width="7" height="11" rx="1.5" fill="#e2737f" style="animation-delay:-1.1099999999999999s"/><rect class="confetti" x="548" y="22" width="7" height="11" rx="1.5" fill="#3aa0d8" style="animation-delay:-1.48s"/><rect class="confetti" x="685" y="75" width="7" height="11" rx="1.5" fill="#0a8f4e" style="animation-delay:-1.85s"/><rect class="confetti" x="22" y="128" width="7" height="11" rx="1.5" fill="#ffc95c" style="animation-delay:-2.2199999999999998s"/><rect class="confetti" x="159" y="181" width="7" height="11" rx="1.5" fill="#8a63d2" style="animation-delay:-2.59s"/><rect class="confetti" x="296" y="44" width="7" height="11" rx="1.5" fill="#e2737f" style="animation-delay:-2.96s"/><rect class="confetti" x="433" y="97" width="7" height="11" rx="1.5" fill="#3aa0d8" style="animation-delay:-3.33s"/><rect class="confetti" x="570" y="150" width="7" height="11" rx="1.5" fill="#0a8f4e" style="animation-delay:-3.7s"/><rect class="confetti" x="707" y="13" width="7" height="11" rx="1.5" fill="#ffc95c" style="animation-delay:-4.07s"/><rect class="confetti" x="44" y="66" width="7" height="11" rx="1.5" fill="#8a63d2" style="animation-delay:-4.4399999999999995s"/><rect class="confetti" x="181" y="119" width="7" height="11" rx="1.5" fill="#e2737f" style="animation-delay:-4.81s"/><rect class="confetti" x="318" y="172" width="7" height="11" rx="1.5" fill="#3aa0d8" style="animation-delay:-0.17999999999999972s"/><rect class="confetti" x="455" y="35" width="7" height="11" rx="1.5" fill="#0a8f4e" style="animation-delay:-0.5499999999999998s"/><rect class="confetti" x="592" y="88" width="7" height="11" rx="1.5" fill="#ffc95c" style="animation-delay:-0.9199999999999999s"/><rect class="confetti" x="729" y="141" width="7" height="11" rx="1.5" fill="#8a63d2" style="animation-delay:-1.29s"/><rect class="confetti" x="66" y="4" width="7" height="11" rx="1.5" fill="#e2737f" style="animation-delay:-1.6600000000000001s"/><rect class="confetti" x="203" y="57" width="7" height="11" rx="1.5" fill="#3aa0d8" style="animation-delay:-2.0300000000000002s"/><rect class="confetti" x="340" y="110" width="7" height="11" rx="1.5" fill="#0a8f4e" style="animation-delay:-2.4000000000000004s"/><rect class="confetti" x="477" y="163" width="7" height="11" rx="1.5" fill="#ffc95c" style="animation-delay:-2.7699999999999996s"/><rect class="confetti" x="614" y="26" width="7" height="11" rx="1.5" fill="#8a63d2" style="animation-delay:-3.1400000000000006s"/><rect class="confetti" x="751" y="79" width="7" height="11" rx="1.5" fill="#e2737f" style="animation-delay:-3.51s"/><rect class="confetti" x="88" y="132" width="7" height="11" rx="1.5" fill="#3aa0d8" style="animation-delay:-3.879999999999999s"/><rect class="confetti" x="225" y="185" width="7" height="11" rx="1.5" fill="#0a8f4e" style="animation-delay:-4.25s"/>
+  <rect y="212" width="800" height="28" fill="#1b1e22"/>
+  <rect y="212" width="800" height="6" fill="#262a30"/>
+  <g transform="translate(56 25)">
+    <path d="M104 160 V188 M104 188 H118 M104 188 L95 191 M128 160 V188 M128 188 H142 M128 188 L119 191" fill="none" stroke="#e2737f" stroke-width="5" stroke-linecap="round"/>
+    <path fill="#5d6878" d="M56 124 L8 148 L14 164 L68 154 Z"/>
+    <path fill="#a7b0bd" d="M44 134 C60 94 108 84 140 84 C170 84 184 104 178 128 C170 160 132 174 104 170 C76 168 54 154 44 134 Z"/>
+    <g class="head">
+      <path fill="#3f8f78" d="M124 100 C138 86 142 68 143 48 L183 50 C183 76 190 102 177 130 C160 136 132 122 124 100 Z"/>
+      <path fill="#8a63d2" d="M134 92 C146 100 166 102 184 94 L183 106 C166 114 142 110 128 100 Z"/>
+      <circle fill="#5d6878" cx="163" cy="46" r="21"/>
+      <path fill="#3a3f49" d="M181 40 L202 50 L181 55 Z"/>
+      <ellipse fill="#f3f1ea" cx="184" cy="41" rx="5" ry="4"/>
+      <g class="eye"><circle cx="168" cy="41" r="6.5" fill="#f0882e"/><circle cx="169" cy="41" r="3.2" fill="#17171b"/></g>
+      <g transform="">
+        <path d="M143 40 L160 41" stroke="#7a4b2a" stroke-width="6"/>
+        <circle cx="168" cy="41" r="10.5" fill="#bfe8ff" fill-opacity=".45" stroke="#7a4b2a" stroke-width="4"/>
+        <path d="M163 37 L167 34" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </g>
+    <path fill="#c6ccd6" d="M66 122 C84 98 120 98 138 112 C132 142 96 156 36 152 C50 145 58 136 66 122 Z"/>
+    <path fill="none" stroke="#5d6878" stroke-width="7" d="M78 116 Q88 132 76 149 M94 107 Q106 126 94 148"/>
+    <path d="M148 90 L112 136" stroke="#7a4b2a" stroke-width="4"/>
+    <rect x="94" y="130" width="38" height="27" rx="5" fill="#0a8f4e"/>
+    <path d="M105 143 l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(296 57)">
+    <rect width="313" height="102" rx="18" fill="#2a3346" stroke="#46536d" stroke-width="2"/>
+    <path d="M1 25 L-20 27 L1 47" fill="#2a3346" stroke="#46536d" stroke-width="2" stroke-linejoin="round"/>
+    <text fill="#ececee" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="600"><tspan x="26" y="46">Clean sheet. I was</tspan><tspan x="26" y="80">in goal today. 🧤</tspan></text>
+  </g>
+</g>
+</svg>
