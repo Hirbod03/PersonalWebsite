@@ -2,11 +2,12 @@
 
 // Text, links, buttons and images that stick out past the sides of the window. The page hides sideways
 // overflow, so its scroll width alone would miss them. tests/layout.spec.js runs this too: Playwright
-// sends the function's source to the browser, so it can't use anything from outside itself.
+// sends the function's source to the browser, so it can't use anything from outside itself. Rows that are
+// meant to scroll sideways are marked, and what's in them doesn't count.
 export function findCutOff() {
   const edge = document.documentElement.clientWidth;
   return [...document.querySelectorAll(':is(main, footer) :is(h1, h2, h3, p, li, a, button, img)')]
-    .filter(el => !el.closest('[aria-hidden="true"], [role="tooltip"]'))
+    .filter(el => !el.closest('[aria-hidden="true"], [role="tooltip"], [data-scrolls-sideways]'))
     .filter(el => {
       const { left, right } = el.getBoundingClientRect();
       return left < -1 || right > edge + 1;

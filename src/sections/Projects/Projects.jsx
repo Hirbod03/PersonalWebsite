@@ -1,28 +1,35 @@
+import Screenshots from './Screenshots.jsx';
 import styles from './ProjectsStyles.module.css';
 import { sectionNumber } from '../../sections.config';
-import { useTheme } from '../../common/ThemeContext.jsx';
 
 const GITHUB = 'https://github.com/Hirbod03';
 
-// Picked from github.com/Hirbod03: one featured project plus the two strongest others.
-// Everything else is one click away via the "More on GitHub" card.
+// Picked from github.com/Hirbod03: one featured project plus the three strongest others.
+// Everything else is one click away via the link below them.
 const featured = {
-  name: 'Pulse',
-  kind: 'macOS menu bar app',
+  name: 'SomeView',
+  kind: 'iPhone and iPad app',
   description:
-    'A tiny, native command centre for the Mac menu bar. Live CPU, GPU, memory, disk, network and battery stats, plus top processes, one click away.',
+    'Learn iOS components by using them. Tap a real screen apart to see what it\'s made of, change live components and watch their SwiftUI code follow along.',
   points: [
-    'Live gauges and history graphs, refreshed every 1 to 5 seconds',
-    'Top processes with app icons, plus a privacy toggle for screen sharing',
-    'No Dock icon, no network access, no telemetry',
+    'A path from how iOS works to apps with many screens',
+    '20 lessons with live demos, and 80 practice questions',
+    'No accounts, no analytics, no third-party packages',
   ],
-  tags: ['Swift', 'SwiftUI', 'macOS'],
-  repo: `${GITHUB}/pulse`,
-  release: `${GITHUB}/pulse/releases/latest`,
-  images: {
-    light: '/assets/projects/pulse-panel-light.webp',
-    dark: '/assets/projects/pulse-panel-dark.webp',
-  },
+  tags: ['Swift', 'SwiftUI', 'iOS'],
+  status: 'In beta. For now, you build it yourself with Xcode.',
+  repo: `${GITHUB}/SomeView`,
+  // Each has a -light and a -dark version in the folder
+  folder: '/assets/projects/someview',
+  screens: [
+    { id: 'cafe', color: 'violet', caption: 'Tap a real screen apart', alt: 'A café order screen with each of its components outlined, three of them found' },
+    { id: 'inspector', color: 'magenta', caption: 'See why each part is there', alt: 'A panel over the café explaining why its title is a Text view, with the code' },
+    { id: 'lesson', color: 'blue', caption: 'Play with live components', alt: 'The Toggle lesson, with a working toggle, its settings and its SwiftUI code' },
+    { id: 'learn', color: 'green', caption: 'Follow a path, step by step', alt: 'The Learn tab, with the next step to continue and the first stage of the path' },
+    { id: 'practice', color: 'yellow', caption: 'Test what you remember', alt: 'A practice question about toggles, answered correctly and explained' },
+    { id: 'library', color: 'magenta', caption: 'Look anything up', alt: 'The Library tab, with chapters, the café, iOS lingo and a drawing for each lesson' },
+    { id: 'schemes', color: 'violet', caption: 'Pick your colors', alt: 'The Color scheme page, with five schemes to choose from' },
+  ],
 };
 
 const projects = [
@@ -34,6 +41,14 @@ const projects = [
     tags: ['React', 'JavaScript'],
     link: '/pitchviz',
     live: true,
+  },
+  {
+    name: 'Pulse',
+    language: 'Swift',
+    description:
+      'A tiny, native command centre for the Mac menu bar. Live CPU, GPU, memory, disk, network and battery stats, plus top processes, one click away.',
+    tags: ['Swift', 'SwiftUI', 'macOS'],
+    link: `${GITHUB}/pulse`,
   },
   {
     name: 'C-Shell',
@@ -52,8 +67,6 @@ const ArrowIcon = () => (
 );
 
 function Projects() {
-  const { theme } = useTheme();
-
   return (
     <section id="projects" className="section" aria-label="Projects section">
       <div className="page">
@@ -65,34 +78,27 @@ function Projects() {
 
         <article className={styles.featured} aria-label={`${featured.name}, featured project`}>
           <div className={styles.featuredText}>
-            <span className={styles.eyebrow}>Featured · {featured.kind}</span>
-            <h3 className={styles.featuredTitle}>{featured.name}</h3>
-            <p className={styles.featuredDesc}>{featured.description}</p>
-            <ul className={styles.points}>
-              {featured.points.map(point => <li key={point}>{point}</li>)}
-            </ul>
-            <ul className={styles.tags} aria-label="Built with">
-              {featured.tags.map(tag => <li key={tag}>{tag}</li>)}
-            </ul>
-            <div className={styles.featuredActions}>
-              <a className="btn btnPrimary" href={featured.release} target="_blank" rel="noopener noreferrer" aria-label={`Download ${featured.name}`}>
-                Download
-              </a>
-              <a className="btn btnGhost" href={featured.repo} target="_blank" rel="noopener noreferrer" aria-label={`Source code for ${featured.name}`}>
-                Source <ArrowIcon />
-              </a>
+            <div className={styles.featuredIntro}>
+              <span className={styles.eyebrow}>Featured · {featured.kind}</span>
+              <h3 className={styles.featuredTitle}>{featured.name}</h3>
+              <p className={styles.featuredDesc}>{featured.description}</p>
+            </div>
+            <div className={styles.featuredDetails}>
+              <ul className={styles.points}>
+                {featured.points.map(point => <li key={point}>{point}</li>)}
+              </ul>
+              <ul className={styles.tags} aria-label="Built with">
+                {featured.tags.map(tag => <li key={tag}>{tag}</li>)}
+              </ul>
+              <div className={styles.featuredActions}>
+                <a className="btn btnPrimary" href={featured.repo} target="_blank" rel="noopener noreferrer" aria-label={`View on GitHub: ${featured.name}`}>
+                  View on GitHub <ArrowIcon />
+                </a>
+                <p className={styles.status}>{featured.status}</p>
+              </div>
             </div>
           </div>
-          <div className={styles.shot} aria-hidden="true">
-            <img
-              src={featured.images[theme === 'dark' ? 'dark' : 'light']}
-              alt=""
-              width="368"
-              height="908"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+          <Screenshots name={featured.name} folder={featured.folder} screens={featured.screens} />
         </article>
 
         <div className={styles.grid}>
@@ -127,13 +133,13 @@ function Projects() {
               </article>
             );
           })}
-
-          <a className={`${styles.card} ${styles.more}`} href={GITHUB} target="_blank" rel="noopener noreferrer">
-            <span className={styles.moreText}>More on GitHub</span>
-            <span className={styles.moreHandle}>@Hirbod03</span>
-            <span className={styles.arrow}><ArrowIcon /></span>
-          </a>
         </div>
+
+        <p className={styles.more}>
+          <a href={GITHUB} target="_blank" rel="noopener noreferrer">
+            See more on GitHub <ArrowIcon />
+          </a>
+        </p>
       </div>
     </section>
   );
